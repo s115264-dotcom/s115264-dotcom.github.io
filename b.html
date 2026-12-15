@@ -3,291 +3,365 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word Garden | 英文單字花園</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: "Noto Sans TC", sans-serif;
-  background: #f7f8f2;
-  color: #344b3b;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f6f8f2;color:#344b3b;
+ font-family:Arial,"Noto Sans TC",sans-serif;
 }
-
-header {
-  padding: 24px 8%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #e6eadf;
+header{
+ padding:22px 7%;display:flex;justify-content:space-between;
+ align-items:center;background:#fffefa;border-bottom:1px solid #e6eadf;
 }
-
-.logo {
-  font-family: Georgia, serif;
-  font-size: 25px;
-  font-weight: bold;
+.logo{font: bold 26px Georgia;color:#476b50}
+header small{color:#91a08f}
+main{max-width:850px;margin:40px auto;padding:20px}
+h1{font:38px Georgia;text-align:center;margin-bottom:8px}
+.subtitle{text-align:center;color:#8b9989}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:30px 0}
+nav button,.btn{
+ border:0;border-radius:25px;padding:11px 19px;
+ background:#e7ede4;color:#49674e;cursor:pointer;
 }
-
-.tag { color: #829381; font-size: 13px; }
-
-main {
-  max-width: 720px;
-  margin: 55px auto;
-  padding: 20px;
-  text-align: center;
+nav button.active,.primary{background:#77977b;color:white}
+.panel{
+ background:#fffefa;border:1px solid #e6eadf;
+ border-radius:20px;padding:25px;margin:18px 0;
 }
-
-h1 {
-  font-family: Georgia, serif;
-  font-size: 38px;
-  margin-bottom: 10px;
+input,select{
+ width:100%;padding:12px;border:1px solid #dce4d8;
+ border-radius:10px;background:white;color:#344b3b;
+ font-size:15px;margin:7px 0 14px;
 }
-
-.subtitle {
-  color: #849184;
-  margin-bottom: 35px;
+label{font-size:13px;color:#657765}
+.flashcard{
+ height:280px;perspective:1000px;cursor:pointer;
 }
-
-.progress {
-  background: #e5eade;
-  height: 7px;
-  border-radius: 20px;
-  margin: 15px 0 30px;
-  overflow: hidden;
+.inner{
+ position:relative;width:100%;height:100%;
+ transition:transform .6s;transform-style:preserve-3d;
 }
-
-.progress-fill {
-  height: 100%;
-  width: 0;
-  background: #78977c;
-  transition: width .3s;
+.flashcard.flipped .inner{transform:rotateY(180deg)}
+.face{
+ position:absolute;inset:0;backface-visibility:hidden;
+ border-radius:20px;border:1px solid #e1e9dd;
+ background:#fff;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;padding:20px;
 }
-
-.flashcard {
-  height: 300px;
-  perspective: 1000px;
-  cursor: pointer;
+.back{transform:rotateY(180deg);background:#edf3eb}
+.word{font:46px Georgia;color:#52765b}
+.meaning{font-size:30px}
+.hint{font-size:12px;color:#9aa397}
+.example{color:#66786a;text-align:center;line-height:1.7}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.progress{height:7px;background:#e4eadf;border-radius:20px;overflow:hidden;margin:15px 0}
+.fill{height:100%;background:#77977b;transition:width .3s}
+#wordList{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.wordItem{
+ background:#fff;border:1px solid #e4eadd;border-radius:13px;
+ padding:15px;cursor:pointer;
 }
-
-.card-inner {
-  height: 100%;
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform .6s;
-}
-
-.flashcard.flipped .card-inner {
-  transform: rotateY(180deg);
-}
-
-.card-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: 22px;
-  background: #fffefa;
-  border: 1px solid #e7e9df;
-  box-shadow: 0 8px 25px #344b3b0d;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 25px;
-}
-
-.card-back {
-  transform: rotateY(180deg);
-  background: #edf3eb;
-}
-
-.word {
-  font-family: Georgia, serif;
-  font-size: 43px;
-  color: #52765b;
-}
-
-.meaning {
-  font-size: 29px;
-  margin-bottom: 15px;
-}
-
-.example {
-  color: #65766a;
-  line-height: 1.8;
-}
-
-.hint {
-  font-size: 12px;
-  color: #9aa397;
-  margin-top: 20px;
-}
-
-.buttons {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 28px;
-}
-
-button {
-  border: none;
-  border-radius: 30px;
-  padding: 13px 25px;
-  cursor: pointer;
-  font-size: 15px;
-}
-
-.primary {
-  background: #78977c;
-  color: white;
-}
-
-.secondary {
-  background: #e8ede4;
-  color: #52705a;
-}
-
-button:hover { opacity: .85; }
-
-footer {
-  text-align: center;
-  color: #9aa397;
-  font-size: 12px;
-  padding: 35px;
-}
-
-@media(max-width: 500px) {
-  main { margin: 30px auto; }
-  h1 { font-size: 30px; }
-  .flashcard { height: 270px; }
-  .word { font-size: 36px; }
-}
+.wordItem strong{font:21px Georgia;color:#54755b}
+.wordItem small{display:block;color:#849184;margin-top:6px}
+.hidden{display:none!important}
+button:hover{opacity:.85}
+footer{text-align:center;padding:35px;color:#98a397;font-size:12px}
+@media(max-width:500px){h1{font-size:30px}main{margin:20px auto;padding:14px}}
 </style>
 </head>
-
 <body>
+
 <header>
-  <div class="logo">🌿 Word Garden.</div>
-  <div class="tag">ENGLISH VOCABULARY</div>
+ <div class="logo">🌿 Word Garden.</div>
+ <small>ENGLISH VOCABULARY</small>
 </header>
 
 <main>
-  <div class="tag">YOUR DAILY ENGLISH JOURNEY</div>
-  <h1>Today's Words</h1>
-  <p class="subtitle">每天認識一個新單字，讓自己慢慢進步。</p>
+ <h1>Grow Your Vocabulary</h1>
+ <p class="subtitle">每天學習一點點，讓英文慢慢成長。</p>
 
-  <p id="counter">WORD 1 / 6</p>
+ <nav>
+  <button class="active" data-page="study">單字學習</button>
+  <button data-page="list">單字庫</button>
+  <button data-page="add">新增單字</button>
+  <button data-page="favorites">我的收藏</button>
+ </nav>
 
-  <div class="progress">
-    <div class="progress-fill" id="progress"></div>
-  </div>
+ <section id="study" class="page">
+  <div class="panel">
+   <label>選擇單字分類</label>
+   <select id="category">
+    <option value="全部">全部單字</option>
+    <option value="國中">國中英文</option>
+    <option value="高中">高中英文</option>
+    <option value="生活">生活英文</option>
+    <option value="自訂">我的單字</option>
+   </select>
 
-  <div class="flashcard" id="flashcard" onclick="flipCard()">
-    <div class="card-inner">
-      <div class="card-face">
-        <div class="tag" id="category">DAILY LIFE</div>
-        <div class="word" id="word">Curious</div>
-        <p class="hint">點擊卡片，查看中文意思 ✦</p>
-      </div>
+   <p id="counter" style="text-align:center">WORD 1</p>
+   <div class="progress"><div class="fill" id="progress"></div></div>
 
-      <div class="card-face card-back">
-        <div class="meaning" id="meaning">好奇的</div>
-        <div class="tag" id="part">形容詞 · Adjective</div>
-        <p class="example" id="example">
-          I am curious about the world.
-        </p>
-        <p class="hint">Keep learning, keep growing.</p>
-      </div>
+   <div class="flashcard" id="card">
+    <div class="inner">
+     <div class="face">
+      <p class="hint" id="frontCategory">VOCABULARY</p>
+      <div class="word" id="word"></div>
+      <p class="hint">點擊卡片查看中文意思</p>
+     </div>
+     <div class="face back">
+      <div class="meaning" id="meaning"></div>
+      <p id="part" class="hint"></p>
+      <p class="example" id="example"></p>
+     </div>
     </div>
-  </div>
+   </div>
 
-  <div class="buttons">
-    <button class="secondary" onclick="changeCard(-1)">← 上一張</button>
-    <button class="primary" onclick="flipCard()">翻轉字卡</button>
-    <button class="secondary" onclick="changeCard(1)">下一張 →</button>
+   <div class="actions">
+    <button class="btn" id="prev">← 上一張</button>
+    <button class="btn primary" id="flip">翻轉字卡</button>
+    <button class="btn" id="next">下一張 →</button>
+   </div>
+   <div class="actions">
+    <button class="btn" id="speak">🔊 聽發音</button>
+    <button class="btn" id="favorite">☆ 加入收藏</button>
+   </div>
   </div>
+ </section>
+
+ <section id="list" class="page hidden">
+  <div class="panel">
+   <h2>📚 我的單字庫</h2>
+   <input id="search" placeholder="搜尋英文或中文單字...">
+   <div id="wordList"></div>
+  </div>
+ </section>
+
+ <section id="add" class="page hidden">
+  <div class="panel">
+   <h2>✏️ 新增自己的單字</h2>
+   <form id="addForm">
+    <label>英文單字</label>
+    <input id="newWord" required placeholder="例如：Beautiful">
+    <label>中文意思</label>
+    <input id="newMeaning" required placeholder="例如：美麗的">
+    <label>詞性</label>
+    <select id="newPart">
+     <option>名詞 Noun</option>
+     <option>動詞 Verb</option>
+     <option>形容詞 Adjective</option>
+     <option>副詞 Adverb</option>
+     <option>其他 Other</option>
+    </select>
+    <label>英文例句</label>
+    <input id="newExample" placeholder="例如：The garden is beautiful.">
+    <label>分類</label>
+    <select id="newCategory">
+     <option value="自訂">我的單字</option>
+     <option value="國中">國中英文</option>
+     <option value="高中">高中英文</option>
+     <option value="生活">生活英文</option>
+    </select>
+    <button class="btn primary" type="submit">＋ 儲存單字</button>
+   </form>
+   <p id="addMessage" class="hint"></p>
+  </div>
+ </section>
+
+ <section id="favorites" class="page hidden">
+  <div class="panel">
+   <h2>♡ 我的收藏</h2>
+   <div id="favoriteList"></div>
+  </div>
+ </section>
 </main>
 
-<footer>
-  WORD GARDEN · GROW YOUR VOCABULARY 🌱
-</footer>
+<footer>WORD GARDEN · GROW YOUR VOCABULARY 🌱</footer>
 
 <script>
-const words = [
-  {
-    word: "Curious",
-    meaning: "好奇的",
-    part: "形容詞 · Adjective",
-    example: "I am curious about the world.",
-    category: "PERSONALITY"
-  },
-  {
-    word: "Improve",
-    meaning: "改善、進步",
-    part: "動詞 · Verb",
-    example: "I want to improve my English.",
-    category: "DAILY LIFE"
-  },
-  {
-    word: "Environment",
-    meaning: "環境",
-    part: "名詞 · Noun",
-    example: "We should protect our environment.",
-    category: "NATURE"
-  },
-  {
-    word: "Confident",
-    meaning: "有自信的",
-    part: "形容詞 · Adjective",
-    example: "Be confident in yourself.",
-    category: "PERSONALITY"
-  },
-  {
-    word: "Opportunity",
-    meaning: "機會",
-    part: "名詞 · Noun",
-    example: "This is a great opportunity.",
-    category: "LIFE"
-  },
-  {
-    word: "Discover",
-    meaning: "發現",
-    part: "動詞 · Verb",
-    example: "I love to discover new things.",
-    category: "DAILY LIFE"
-  }
+const initialWords=[
+ {id:"b1",word:"Curious",meaning:"好奇的",part:"形容詞",example:"I am curious about the world.",category:"國中"},
+ {id:"b2",word:"Improve",meaning:"改善、進步",part:"動詞",example:"I want to improve my English.",category:"國中"},
+ {id:"b3",word:"Environment",meaning:"環境",part:"名詞",example:"We should protect our environment.",category:"高中"},
+ {id:"b4",word:"Confident",meaning:"有自信的",part:"形容詞",example:"Be confident in yourself.",category:"高中"},
+ {id:"b5",word:"Opportunity",meaning:"機會",part:"名詞",example:"This is a great opportunity.",category:"高中"},
+ {id:"b6",word:"Discover",meaning:"發現",part:"動詞",example:"I love to discover new things.",category:"生活"},
+ {id:"b7",word:"Beautiful",meaning:"美麗的",part:"形容詞",example:"The flowers are beautiful.",category:"國中"},
+ {id:"b8",word:"Journey",meaning:"旅程",part:"名詞",example:"Life is a wonderful journey.",category:"生活"},
+ {id:"b9",word:"Protect",meaning:"保護",part:"動詞",example:"We must protect nature.",category:"國中"},
+ {id:"b10",word:"Achieve",meaning:"達成、實現",part:"動詞",example:"You can achieve your dreams.",category:"高中"}
 ];
 
-let current = 0;
+const load=(key,fallback)=>{
+ try{
+  const data=JSON.parse(localStorage.getItem(key));
+  return data===null?fallback:data;
+ }catch{return fallback}
+};
 
-function render() {
-  const item = words[current];
+let customWords=load("wg_custom",[]);
+let favorites=load("wg_favorites",[]);
+let current=0;
+let activeWords=[];
+let category="全部";
 
-  document.getElementById("word").textContent = item.word;
-  document.getElementById("meaning").textContent = item.meaning;
-  document.getElementById("part").textContent = item.part;
-  document.getElementById("example").textContent = item.example;
-  document.getElementById("category").textContent = item.category;
-  document.getElementById("counter").textContent =
-    `WORD ${current + 1} / ${words.length}`;
+const $=id=>document.getElementById(id);
+const allWords=()=>[...initialWords,...customWords];
 
-  document.getElementById("progress").style.width =
-    ((current + 1) / words.length * 100) + "%";
-
-  document.getElementById("flashcard").classList.remove("flipped");
+function save(){
+ localStorage.setItem("wg_custom",JSON.stringify(customWords));
+ localStorage.setItem("wg_favorites",JSON.stringify(favorites));
 }
 
-function flipCard() {
-  document.getElementById("flashcard").classList.toggle("flipped");
+function getWords(){
+ return allWords().filter(w=>category==="全部"||w.category===category);
 }
 
-function changeCard(step) {
-  current = (current + step + words.length) % words.length;
-  render();
+function render(){
+ activeWords=getWords();
+ if(!activeWords.length){
+  $("word").textContent="No words yet";
+  $("meaning").textContent="目前沒有單字";
+  $("example").textContent="請選擇其他分類，或新增單字。";
+  $("counter").textContent="0 / 0";
+  $("progress").style.width="0%";
+  return;
+ }
+ current=Math.max(0,Math.min(current,activeWords.length-1));
+ const w=activeWords[current];
+ $("word").textContent=w.word;
+ $("meaning").textContent=w.meaning;
+ $("part").textContent=w.part;
+ $("example").textContent=w.example||"";
+ $("frontCategory").textContent=w.category+" · VOCABULARY";
+ $("counter").textContent=`WORD ${current+1} / ${activeWords.length}`;
+ $("progress").style.width=((current+1)/activeWords.length*100)+"%";
+ $("favorite").textContent=favorites.includes(w.id)?"★ 已收藏":"☆ 加入收藏";
+ $("card").classList.remove("flipped");
 }
 
+function change(step){
+ if(!activeWords.length)return;
+ current=(current+step+activeWords.length)%activeWords.length;
+ render();
+}
+
+$("card").onclick=()=>$("card").classList.toggle("flipped");
+$("flip").onclick=()=>$("card").classList.toggle("flipped");
+$("prev").onclick=()=>change(-1);
+$("next").onclick=()=>change(1);
+
+$("category").onchange=e=>{
+ category=e.target.value;current=0;render();
+};
+
+$("favorite").onclick=()=>{
+ if(!activeWords.length)return;
+ const id=activeWords[current].id;
+ favorites=favorites.includes(id)
+  ?favorites.filter(x=>x!==id):[...favorites,id];
+ save();render();renderFavorites();
+};
+
+$("speak").onclick=()=>{
+ if(!activeWords.length)return;
+ if(!("speechSynthesis" in window)){
+  alert("目前瀏覽器不支援語音功能");return;
+ }
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(activeWords[current].word);
+ utterance.lang="en-US";
+ utterance.rate=0.85;
+ speechSynthesis.speak(utterance);
+};
+
+document.querySelectorAll("nav button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  $(btn.dataset.page).classList.remove("hidden");
+  renderList();renderFavorites();
+ };
+});
+
+$("addForm").onsubmit=e=>{
+ e.preventDefault();
+ const word=$("newWord").value.trim();
+ const meaning=$("newMeaning").value.trim();
+ if(!word||!meaning)return;
+ if(allWords().some(w=>w.word.toLowerCase()===word.toLowerCase())){
+  $("addMessage").textContent="這個單字已經存在囉！";
+  return;
+ }
+ customWords.push({
+  id:"custom_"+Date.now(),
+  word,meaning,
+  part:$("newPart").value,
+  example:$("newExample").value.trim(),
+  category:$("newCategory").value
+ });
+ save();
+ e.target.reset();
+ $("addMessage").textContent="🌱 新單字已成功加入！";
+ renderList();
+};
+
+function renderList(){
+ const query=$("search").value.trim().toLowerCase();
+ const words=allWords().filter(w=>
+  (w.word+" "+w.meaning).toLowerCase().includes(query)
+ );
+ const list=$("wordList");
+ list.replaceChildren();
+ words.forEach(w=>{
+  const item=document.createElement("div");
+  item.className="wordItem";
+  const strong=document.createElement("strong");
+  strong.textContent=w.word;
+  const small=document.createElement("small");
+  small.textContent=w.meaning+" · "+w.category;
+  item.append(strong,small);
+  item.onclick=()=>{
+   category=w.category;
+   $("category").value=category;
+   current=getWords().findIndex(x=>x.id===w.id);
+   document.querySelector('[data-page="study"]').click();
+   render();
+  };
+  list.append(item);
+ });
+ if(!words.length)list.textContent="找不到符合的單字。";
+}
+
+function renderFavorites(){
+ const list=$("favoriteList");
+ list.replaceChildren();
+ const words=allWords().filter(w=>favorites.includes(w.id));
+ if(!words.length){list.textContent="還沒有收藏的單字。";return;}
+ words.forEach(w=>{
+  const item=document.createElement("div");
+  item.className="wordItem";
+  const strong=document.createElement("strong");
+  strong.textContent=w.word;
+  const small=document.createElement("small");
+  small.textContent=w.meaning;
+  const remove=document.createElement("button");
+  remove.className="btn";
+  remove.textContent="取消收藏";
+  remove.onclick=()=>{
+   favorites=favorites.filter(x=>x!==w.id);
+   save();renderFavorites();render();
+  };
+  item.append(strong,small,remove);
+  list.append(item);
+ });
+}
+
+$("search").oninput=renderList;
 render();
 </script>
 </body>
 </html>
+

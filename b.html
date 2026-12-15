@@ -3,122 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Word Garden 🌱 英文單字花園</title>
+<title>Word Garden 🌱 我的單字花園</title>
 <style>
 :root {
-  --green: #668b70;
-  --dark: #355c45;
-  --light: #edf4eb;
-  --cream: #fbfaf5;
-  --yellow: #f4e8b8;
-  --text: #35483a;
-  --muted: #829184;
-  --white: #fff;
+  --green:#668b70;
+  --dark:#355c45;
+  --light:#edf4eb;
+  --cream:#fbfaf5;
+  --text:#35483a;
+  --muted:#829184;
 }
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  color: var(--text);
-  background: var(--cream);
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  color:var(--text);background:var(--cream)
 }
-header {
-  padding: 25px 20px;
-  text-align: center;
-  background: #e9f1e5;
+header{text-align:center;padding:27px 15px;background:#e9f1e5}
+.logo{font-size:34px;font-weight:800;color:var(--dark)}
+.subtitle{color:#718575;margin-top:5px}
+nav{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+  padding:14px;background:white;position:sticky;top:0;z-index:5;
+  box-shadow:0 2px 10px #00000008
 }
-.logo { font-size: 34px; font-weight: 800; color: var(--dark); }
-.subtitle { margin-top: 5px; color: #718575; }
-nav {
-  display: flex; justify-content: center; flex-wrap: wrap;
-  gap: 8px; padding: 15px;
-  background: white; position: sticky; top: 0; z-index: 5;
-  box-shadow: 0 2px 10px #00000008;
+nav button{
+  border:0;background:#f0f3ed;color:var(--dark);
+  border-radius:20px;padding:10px 16px;cursor:pointer
 }
-nav button {
-  border: none; background: #f0f3ed; color: var(--dark);
-  border-radius: 20px; padding: 10px 17px;
-  cursor: pointer; font-size: 14px;
+nav button.active{background:var(--green);color:white}
+main{max-width:950px;margin:30px auto;padding:0 18px 50px}
+.page{display:none}
+.page.active{display:block}
+h2{color:var(--dark)}
+.panel{
+  background:white;border-radius:20px;padding:24px;
+  box-shadow:0 5px 20px #405b4010;margin-bottom:20px
 }
-nav button.active { background: var(--green); color: white; }
-main { max-width: 950px; margin: 30px auto; padding: 0 18px 50px; }
-.page { display: none; }
-.page.active { display: block; }
-h2 { color: var(--dark); }
-.panel {
-  background: white; border-radius: 20px; padding: 25px;
-  box-shadow: 0 5px 20px #405b4010; margin-bottom: 20px;
+label{display:block;margin:14px 0 6px;font-weight:600}
+input,select{
+  width:100%;padding:12px 14px;border:1px solid #dce5d9;
+  border-radius:12px;font-size:15px;background:white;color:var(--text)
 }
-label { display: block; margin: 14px 0 6px; font-weight: 600; }
-input, select {
-  width: 100%; padding: 12px 14px; border: 1px solid #dce5d9;
-  border-radius: 12px; font-size: 15px; background: white;
-  color: var(--text);
+input:focus,select:focus{outline:2px solid #b9d0b9}
+.btn{
+  border:0;padding:11px 17px;border-radius:12px;
+  background:var(--green);color:white;cursor:pointer;
+  font-size:14px;margin:5px 3px
 }
-input:focus, select:focus { outline: 2px solid #b9d0b9; }
-.btn {
-  border: none; padding: 11px 17px; border-radius: 12px;
-  background: var(--green); color: white; cursor: pointer;
-  font-size: 14px; margin: 5px 3px;
+.btn.secondary{background:#edf2e9;color:var(--dark)}
+.btn.danger{background:#f4e4df;color:#9c5145}
+.btn.small{padding:7px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:white;border-radius:16px;padding:18px;text-align:center}
+.stat strong{display:block;font-size:25px;color:var(--green)}
+.stat span{color:var(--muted);font-size:13px}
+.flashcard-wrap{perspective:1000px;margin:25px auto;max-width:520px}
+.flashcard{
+  height:300px;position:relative;transform-style:preserve-3d;
+  transition:transform .55s;cursor:pointer
 }
-.btn:hover { filter: brightness(.95); }
-.btn.secondary { background: #edf2e9; color: var(--dark); }
-.btn.danger { background: #f4e4df; color: #9c5145; }
-.btn.small { padding: 7px 12px; font-size: 13px; }
-.stats {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 12px; margin-bottom: 20px;
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:25px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:25px;background:#e9f1e5;box-shadow:0 8px 25px #0000000c
 }
-.stat {
-  background: white; border-radius: 16px; padding: 18px;
-  text-align: center;
+.card-back{transform:rotateY(180deg);background:#f7efd8}
+.word{font-size:38px;font-weight:800;color:var(--dark)}
+.meaning{font-size:29px;font-weight:700}
+.example{margin-top:18px;text-align:center;color:#647566}
+.hint{color:var(--muted);margin-top:15px;font-size:13px}
+.controls{text-align:center}
+.word-list{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:12px;margin-top:20px
 }
-.stat strong { display: block; font-size: 25px; color: var(--green); }
-.stat span { color: var(--muted); font-size: 13px; }
-.flashcard-wrap { perspective: 1000px; margin: 25px auto; max-width: 520px; }
-.flashcard {
-  height: 300px; position: relative; transform-style: preserve-3d;
-  transition: transform .55s; cursor: pointer;
+.word-item{background:white;padding:15px;border-radius:15px;border:1px solid #edf0e9}
+.word-item strong{color:var(--dark);font-size:17px}
+.word-item p{margin:6px 0;color:#7c8b7d;overflow-wrap:anywhere}
+.category-list{display:grid;gap:12px}
+.category-item{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:14px;background:#f7f9f5;border-radius:14px
 }
-.flashcard.flipped { transform: rotateY(180deg); }
-.card-face {
-  position: absolute; inset: 0; backface-visibility: hidden;
-  border-radius: 25px; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; padding: 25px;
-  background: #e9f1e5; box-shadow: 0 8px 25px #0000000c;
-}
-.card-back { transform: rotateY(180deg); background: #f7efd8; }
-.word { font-size: 38px; font-weight: 800; color: var(--dark); }
-.meaning { font-size: 29px; font-weight: 700; }
-.example { margin-top: 18px; text-align: center; color: #647566; }
-.hint { color: var(--muted); margin-top: 15px; font-size: 13px; }
-.controls { text-align: center; }
-.word-list {
-  display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
-  gap: 12px; margin-top: 20px;
-}
-.word-item {
-  background: white; padding: 15px; border-radius: 15px;
-  border: 1px solid #edf0e9;
-}
-.word-item strong { color: var(--dark); font-size: 17px; }
-.word-item p { margin: 6px 0; color: #7c8b7d; }
-.category-list { display: grid; gap: 12px; }
-.category-item {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 14px; background: #f7f9f5;
-  border-radius: 14px;
-}
-.category-info { font-weight: 700; }
-.category-actions { display: flex; flex-wrap: wrap; }
-.empty { color: var(--muted); text-align: center; padding: 25px; }
-footer { text-align: center; padding: 25px; color: #9aa99a; font-size: 13px; }
-@media(max-width:550px) {
-  .stats { grid-template-columns: repeat(3,1fr); }
-  .stat { padding: 12px 5px; }
-  .word { font-size: 30px; }
-  .flashcard { height: 260px; }
-  .category-item { align-items: flex-start; flex-direction: column; }
+.category-actions{display:flex;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:30px 15px;line-height:1.8}
+footer{text-align:center;padding:25px;color:#9aa99a;font-size:13px}
+@media(max-width:550px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat{padding:12px 5px}
+  .word{font-size:30px}
+  .flashcard{height:260px}
+  .category-item{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
@@ -126,7 +102,7 @@ footer { text-align: center; padding: 25px; color: #9aa99a; font-size: 13px; }
 
 <header>
   <div class="logo">🌱 Word Garden</div>
-  <div class="subtitle">每天一點點，讓英文慢慢發芽</div>
+  <div class="subtitle">你的專屬英文單字花園，從第一個單字開始</div>
 </header>
 
 <nav>
@@ -138,338 +114,310 @@ footer { text-align: center; padding: 25px; color: #9aa99a; font-size: 13px; }
 </nav>
 
 <main>
-  <section class="page active" id="learn">
-    <h2>🌼 今日單字時間</h2>
-    <div class="stats">
-      <div class="stat"><strong id="totalCount">0</strong><span>全部單字</span></div>
-      <div class="stat"><strong id="favoriteCount">0</strong><span>收藏單字</span></div>
-      <div class="stat"><strong id="customCount">0</strong><span>自訂單字</span></div>
-    </div>
-    <div class="panel">
-      <label for="learnCategory">選擇學習分類</label>
-      <select id="learnCategory"></select>
-      <div class="flashcard-wrap">
-        <div class="flashcard" id="flashcard" onclick="flipCard()">
-          <div class="card-face">
-            <div class="word" id="frontWord">Welcome!</div>
-            <div class="hint">點擊卡片查看中文意思</div>
-          </div>
-          <div class="card-face card-back">
-            <div class="meaning" id="backMeaning">歡迎！</div>
-            <div class="example" id="backExample"></div>
-          </div>
+
+<section class="page active" id="learn">
+  <h2>🌼 開始學習</h2>
+  <div class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>全部單字</span></div>
+    <div class="stat"><strong id="favoriteCount">0</strong><span>收藏單字</span></div>
+    <div class="stat"><strong id="customCount">0</strong><span>我的單字</span></div>
+  </div>
+  <div class="panel">
+    <label for="learnCategory">選擇學習分類</label>
+    <select id="learnCategory"></select>
+    <div class="flashcard-wrap">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-face">
+          <div class="word" id="frontWord">🌱</div>
+          <div class="hint">點擊卡片查看中文意思</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="meaning" id="backMeaning">準備好開始了嗎？</div>
+          <div class="example" id="backExample"></div>
         </div>
       </div>
-      <div class="controls">
-        <button class="btn secondary" onclick="previousWord()">← 上一個</button>
-        <button class="btn" onclick="speakWord()">🔊 發音</button>
-        <button class="btn secondary" onclick="toggleFavorite()">⭐ 收藏</button>
-        <button class="btn secondary" onclick="nextWord()">下一個 →</button>
-        <p class="hint" id="progress">0 / 0</p>
-      </div>
     </div>
-  </section>
+    <div class="controls">
+      <button class="btn secondary" onclick="previousWord()">← 上一個</button>
+      <button class="btn" onclick="speakWord()">🔊 發音</button>
+      <button class="btn secondary" onclick="toggleFavorite()">⭐ 收藏</button>
+      <button class="btn secondary" onclick="nextWord()">下一個 →</button>
+      <p class="hint" id="progress">目前還沒有單字</p>
+    </div>
+  </div>
+</section>
 
-  <section class="page" id="list">
-    <h2>📖 我的單字庫</h2>
-    <div class="panel">
-      <label for="searchInput">搜尋單字</label>
-      <input id="searchInput" placeholder="輸入英文或中文..." oninput="renderList()">
-      <label for="listCategory">依分類篩選</label>
-      <select id="listCategory" onchange="renderList()"></select>
-      <div class="word-list" id="wordList"></div>
-    </div>
-  </section>
+<section class="page" id="list">
+  <h2>📖 我的單字庫</h2>
+  <div class="panel">
+    <label for="searchInput">搜尋單字</label>
+    <input id="searchInput" placeholder="輸入英文或中文..." oninput="renderList()">
+    <label for="listCategory">依分類篩選</label>
+    <select id="listCategory" onchange="renderList()"></select>
+    <div class="word-list" id="wordList"></div>
+  </div>
+</section>
 
-  <section class="page" id="add">
-    <h2>🌿 種下新的單字</h2>
-    <div class="panel">
-      <form id="wordForm">
-        <label for="newWord">英文單字</label>
-        <input id="newWord" required placeholder="例如：beautiful">
-        <label for="newMeaning">中文意思</label>
-        <input id="newMeaning" required placeholder="例如：美麗的">
-        <label for="newCategory">選擇分類</label>
-        <select id="newCategory"></select>
-        <label for="newExample">例句（選填）</label>
-        <input id="newExample" placeholder="例如：The flowers are beautiful.">
-        <button class="btn" type="submit">🌱 新增單字</button>
-      </form>
-    </div>
-  </section>
+<section class="page" id="add">
+  <h2>🌿 種下新的單字</h2>
+  <div class="panel">
+    <form id="wordForm">
+      <label for="newWord">英文單字</label>
+      <input id="newWord" required placeholder="例如：beautiful">
+      <label for="newMeaning">中文意思</label>
+      <input id="newMeaning" required placeholder="例如：美麗的">
+      <label for="newCategory">選擇分類</label>
+      <select id="newCategory"></select>
+      <label for="newExample">例句（選填）</label>
+      <input id="newExample" placeholder="輸入英文例句...">
+      <button class="btn" type="submit">🌱 新增單字</button>
+    </form>
+  </div>
+</section>
 
-  <section class="page" id="categories">
-    <h2>🏷️ 我的分類花園</h2>
-    <div class="panel">
-      <h3>新增分類</h3>
-      <form id="categoryForm">
-        <label for="categoryEmoji">分類圖示（Emoji）</label>
-        <input id="categoryEmoji" value="🌸" maxlength="8">
-        <label for="categoryName">分類名稱</label>
-        <input id="categoryName" required placeholder="例如：考試必背單字">
-        <button class="btn" type="submit">＋ 建立分類</button>
-      </form>
-    </div>
-    <div class="panel">
-      <h3>我的分類</h3>
-      <p class="hint">內建分類無法刪除；自訂分類可以重新命名或刪除。</p>
-      <div class="category-list" id="categoryList"></div>
-    </div>
-  </section>
+<section class="page" id="categories">
+  <h2>🏷️ 我的分類花園</h2>
+  <div class="panel">
+    <h3>新增分類</h3>
+    <form id="categoryForm">
+      <label for="categoryEmoji">分類圖示（Emoji）</label>
+      <input id="categoryEmoji" value="🌸" maxlength="8">
+      <label for="categoryName">分類名稱</label>
+      <input id="categoryName" required placeholder="例如：考試必背單字">
+      <button class="btn" type="submit">＋ 建立分類</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>我的分類</h3>
+    <p class="hint">刪除分類時，原本的單字會移至「未分類」，不會被刪除。</p>
+    <div class="category-list" id="categoryList"></div>
+  </div>
+</section>
 
-  <section class="page" id="favorites">
-    <h2>⭐ 我的收藏</h2>
-    <div class="panel">
-      <div class="word-list" id="favoriteList"></div>
-    </div>
-  </section>
+<section class="page" id="favorites">
+  <h2>⭐ 我的收藏</h2>
+  <div class="panel">
+    <div class="word-list" id="favoriteList"></div>
+  </div>
+</section>
+
 </main>
-
 <footer>Made with 🌱 and a little bit of English</footer>
 
 <script>
 const STORAGE = {
-  words: "wordGarden_customWords_v4",
-  categories: "wordGarden_categories_v4",
-  favorites: "wordGarden_favorites_v4"
+  words:"wordGarden_customWords_v5",
+  categories:"wordGarden_categories_v5",
+  favorites:"wordGarden_favorites_v5"
 };
 
 const defaultCategories = [
-  { id: "middle", name: "國中", emoji: "📗", builtin: true },
-  { id: "high", name: "高中", emoji: "📘", builtin: true },
-  { id: "life", name: "生活", emoji: "🌼", builtin: true },
-  { id: "mine", name: "我的單字", emoji: "🌱", builtin: true },
-  { id: "uncategorized", name: "未分類", emoji: "📦", builtin: true }
+  {id:"uncategorized",name:"未分類",emoji:"📦",builtin:true}
 ];
 
-const builtinWords = [
-  {id:"m1",word:"important",meaning:"重要的",category:"middle",example:"This is an important lesson."},
-  {id:"m2",word:"environment",meaning:"環境",category:"middle",example:"We should protect the environment."},
-  {id:"m3",word:"beautiful",meaning:"美麗的",category:"middle",example:"The garden is beautiful."},
-  {id:"m4",word:"discover",meaning:"發現",category:"middle",example:"I want to discover new things."},
-  {id:"m5",word:"healthy",meaning:"健康的",category:"middle",example:"Eating fruit is healthy."},
-  {id:"m6",word:"journey",meaning:"旅程",category:"middle",example:"Life is a long journey."},
-  {id:"m7",word:"improve",meaning:"改善；進步",category:"middle",example:"I want to improve my English."},
-  {id:"h1",word:"opportunity",meaning:"機會",category:"high",example:"This is a great opportunity."},
-  {id:"h2",word:"significant",meaning:"重要的；顯著的",category:"high",example:"It was a significant change."},
-  {id:"h3",word:"contribute",meaning:"貢獻",category:"high",example:"Everyone can contribute."},
-  {id:"h4",word:"challenge",meaning:"挑戰",category:"high",example:"Learning English is a challenge."},
-  {id:"h5",word:"determine",meaning:"決定；決心",category:"high",example:"You can determine your future."},
-  {id:"h6",word:"analyze",meaning:"分析",category:"high",example:"We need to analyze the problem."},
-  {id:"h7",word:"perspective",meaning:"觀點；角度",category:"high",example:"Try to see it from another perspective."},
-  {id:"l1",word:"sunshine",meaning:"陽光",category:"life",example:"I love the warm sunshine."},
-  {id:"l2",word:"delicious",meaning:"美味的",category:"life",example:"The cake is delicious."},
-  {id:"l3",word:"adventure",meaning:"冒險",category:"life",example:"Life is an adventure."},
-  {id:"l4",word:"cozy",meaning:"舒適溫暖的",category:"life",example:"This room feels cozy."},
-  {id:"l5",word:"curious",meaning:"好奇的",category:"life",example:"She is curious about science."}
-];
-
-function loadJSON(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
+function loadJSON(key,fallback){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
     return value ?? fallback;
-  } catch {
-    return fallback;
-  }
+  }catch{return fallback;}
 }
 
-let categories = loadJSON(STORAGE.categories, null);
-if (!Array.isArray(categories)) {
-  categories = defaultCategories.map(c => ({...c}));
+let categories=loadJSON(STORAGE.categories,null);
+if(!Array.isArray(categories)){
+  categories=defaultCategories.map(c=>({...c}));
+}
+if(!categories.some(c=>c.id==="uncategorized")){
+  categories.push({...defaultCategories[0]});
 }
 
-let customWords = loadJSON(STORAGE.words, []);
-if (!Array.isArray(customWords)) customWords = [];
+let customWords=loadJSON(STORAGE.words,[]);
+if(!Array.isArray(customWords))customWords=[];
 
-let favorites = loadJSON(STORAGE.favorites, []);
-if (!Array.isArray(favorites)) favorites = [];
+let favorites=loadJSON(STORAGE.favorites,[]);
+if(!Array.isArray(favorites))favorites=[];
 
-function saveAll() {
-  localStorage.setItem(STORAGE.categories, JSON.stringify(categories));
-  localStorage.setItem(STORAGE.words, JSON.stringify(customWords));
-  localStorage.setItem(STORAGE.favorites, JSON.stringify(favorites));
+function saveAll(){
+  localStorage.setItem(STORAGE.categories,JSON.stringify(categories));
+  localStorage.setItem(STORAGE.words,JSON.stringify(customWords));
+  localStorage.setItem(STORAGE.favorites,JSON.stringify(favorites));
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
 }
 
-function getCategory(id) {
-  return categories.find(c => c.id === id) || categories.find(c => c.id === "uncategorized");
+function getCategory(id){
+  return categories.find(c=>c.id===id)||
+    categories.find(c=>c.id==="uncategorized");
 }
 
-function getCategoryLabel(id) {
-  const category = getCategory(id);
-  return category ? `${category.emoji} ${category.name}` : "📦 未分類";
+function getCategoryLabel(id){
+  const c=getCategory(id);
+  return c?`${c.emoji} ${c.name}`:"📦 未分類";
 }
 
-function normalizeOldWords() {
-  const oldMap = {
-    "國中":"middle", "高中":"high", "生活":"life",
-    "自訂":"mine", "我的單字":"mine", "未分類":"uncategorized"
-  };
-  customWords.forEach(word => {
-    if (!word.category || !categories.some(c => c.id === word.category)) {
-      word.category = oldMap[word.category] || "uncategorized";
+function normalizeWords(){
+  customWords.forEach(w=>{
+    if(!w.category||!categories.some(c=>c.id===w.category)){
+      w.category="uncategorized";
     }
   });
+  favorites=favorites.filter(id=>customWords.some(w=>w.id===id));
   saveAll();
 }
-normalizeOldWords();
+normalizeWords();
 
-let currentWords = [];
-let currentIndex = 0;
+let currentWords=[];
+let currentIndex=0;
 
-function allWords() {
-  return [...builtinWords, ...customWords];
-}
+function allWords(){return customWords;}
 
-function refreshCategorySelects() {
-  const selects = [
-    { id: "learnCategory", all: true },
-    { id: "listCategory", all: true },
-    { id: "newCategory", all: false }
+function refreshCategorySelects(){
+  const selects=[
+    {id:"learnCategory",all:true},
+    {id:"listCategory",all:true},
+    {id:"newCategory",all:false}
   ];
-
-  selects.forEach(({id, all}) => {
-    const select = document.getElementById(id);
-    const oldValue = select.value;
-    select.innerHTML = "";
-    if (all) select.add(new Option("🌿 全部單字", "all"));
-    categories.forEach(c => select.add(new Option(`${c.emoji} ${c.name}`, c.id)));
-    if (Array.from(select.options).some(o => o.value === oldValue)) {
-      select.value = oldValue;
+  selects.forEach(({id,all})=>{
+    const select=document.getElementById(id);
+    const oldValue=select.value;
+    select.innerHTML="";
+    if(all)select.add(new Option("🌿 全部單字","all"));
+    categories.forEach(c=>select.add(new Option(`${c.emoji} ${c.name}`,c.id)));
+    if(Array.from(select.options).some(o=>o.value===oldValue)){
+      select.value=oldValue;
     }
   });
 }
 
-function refreshStats() {
-  document.getElementById("totalCount").textContent = allWords().length;
-  document.getElementById("favoriteCount").textContent = favorites.length;
-  document.getElementById("customCount").textContent = customWords.length;
+function refreshStats(){
+  document.getElementById("totalCount").textContent=customWords.length;
+  document.getElementById("favoriteCount").textContent=favorites.length;
+  document.getElementById("customCount").textContent=customWords.length;
 }
 
-function updateLearningWords(reset = true) {
-  const selected = document.getElementById("learnCategory").value || "all";
-  currentWords = allWords().filter(w => selected === "all" || w.category === selected);
-  if (reset) currentIndex = 0;
-  else currentIndex = Math.min(currentIndex, Math.max(0, currentWords.length - 1));
+function updateLearningWords(reset=true){
+  const selected=document.getElementById("learnCategory").value||"all";
+  currentWords=allWords().filter(w=>selected==="all"||w.category===selected);
+  if(reset)currentIndex=0;
+  else currentIndex=Math.min(currentIndex,Math.max(0,currentWords.length-1));
   showCard();
 }
 
-function showCard() {
-  const card = document.getElementById("flashcard");
-  card.classList.remove("flipped");
-  const word = currentWords[currentIndex];
+function showCard(){
+  document.getElementById("flashcard").classList.remove("flipped");
+  const word=currentWords[currentIndex];
 
-  if (!word) {
-    document.getElementById("frontWord").textContent = "No words yet!";
-    document.getElementById("backMeaning").textContent = "這個分類目前沒有單字";
-    document.getElementById("backExample").textContent = "";
-    document.getElementById("progress").textContent = "0 / 0";
+  if(!word){
+    document.getElementById("frontWord").textContent="🌱";
+    document.getElementById("backMeaning").textContent="這裡還沒有單字";
+    document.getElementById("backExample").textContent="前往「新增單字」開始建立你的花園吧！";
+    document.getElementById("progress").textContent="目前還沒有單字";
     return;
   }
 
-  document.getElementById("frontWord").textContent = word.word;
-  document.getElementById("backMeaning").textContent = word.meaning;
-  document.getElementById("backExample").textContent = word.example || "";
-  document.getElementById("progress").textContent =
-    `${currentIndex + 1} / ${currentWords.length}`;
+  document.getElementById("frontWord").textContent=word.word;
+  document.getElementById("backMeaning").textContent=word.meaning;
+  document.getElementById("backExample").textContent=word.example||"";
+  document.getElementById("progress").textContent=
+    `${currentIndex+1} / ${currentWords.length}`;
 }
 
-function flipCard() {
-  if (currentWords.length) {
+function flipCard(){
+  if(currentWords.length){
     document.getElementById("flashcard").classList.toggle("flipped");
   }
 }
 
-function nextWord() {
-  if (!currentWords.length) return;
-  currentIndex = (currentIndex + 1) % currentWords.length;
+function nextWord(){
+  if(!currentWords.length)return;
+  currentIndex=(currentIndex+1)%currentWords.length;
   showCard();
 }
 
-function previousWord() {
-  if (!currentWords.length) return;
-  currentIndex = (currentIndex - 1 + currentWords.length) % currentWords.length;
+function previousWord(){
+  if(!currentWords.length)return;
+  currentIndex=(currentIndex-1+currentWords.length)%currentWords.length;
   showCard();
 }
 
-function speakWord() {
-  const word = currentWords[currentIndex];
-  if (!word) return;
-  if (!("speechSynthesis" in window)) {
-    alert("目前瀏覽器不支援英文發音功能。");
+function speakText(word){
+  if(!("speechSynthesis" in window)){
+    alert("目前瀏覽器不支援發音功能。");
     return;
   }
   speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(word.word);
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
+  const utterance=new SpeechSynthesisUtterance(word);
+  utterance.lang="en-US";
+  utterance.rate=0.85;
   speechSynthesis.speak(utterance);
 }
 
-function toggleFavorite() {
-  const word = currentWords[currentIndex];
-  if (!word) return;
-  if (favorites.includes(word.id)) {
-    favorites = favorites.filter(id => id !== word.id);
-  } else {
+function speakWord(){
+  const word=currentWords[currentIndex];
+  if(word)speakText(word.word);
+}
+
+function toggleFavorite(){
+  const word=currentWords[currentIndex];
+  if(!word)return;
+  if(favorites.includes(word.id)){
+    favorites=favorites.filter(id=>id!==word.id);
+  }else{
     favorites.push(word.id);
   }
   saveAll();
   refreshStats();
   renderFavorites();
-  alert(favorites.includes(word.id) ? "已加入收藏 ⭐" : "已取消收藏");
+  alert(favorites.includes(word.id)?"已加入收藏 ⭐":"已取消收藏");
 }
 
-function renderList() {
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
-  const selected = document.getElementById("listCategory").value || "all";
-  const words = allWords().filter(w => {
-    const matchesCategory = selected === "all" || w.category === selected;
-    const matchesQuery = w.word.toLowerCase().includes(query) ||
-      w.meaning.toLowerCase().includes(query);
-    return matchesCategory && matchesQuery;
-  });
+function renderList(){
+  const query=document.getElementById("searchInput").value.trim().toLowerCase();
+  const selected=document.getElementById("listCategory").value||"all";
+  const words=allWords().filter(w=>
+    (selected==="all"||w.category===selected)&&
+    (w.word.toLowerCase().includes(query)||w.meaning.toLowerCase().includes(query))
+  );
+  const container=document.getElementById("wordList");
 
-  const container = document.getElementById("wordList");
-  if (!words.length) {
-    container.innerHTML = '<div class="empty">找不到符合條件的單字 🌱</div>';
+  if(!words.length){
+    container.innerHTML='<div class="empty">目前還沒有符合條件的單字 🌱<br>試著新增第一個單字吧！</div>';
     return;
   }
 
-  container.innerHTML = words.map(w => `
+  container.innerHTML=words.map(w=>`
     <div class="word-item">
       <strong>${escapeHTML(w.word)}</strong>
       <p>${escapeHTML(w.meaning)}</p>
       <p>${escapeHTML(getCategoryLabel(w.category))}</p>
-      ${w.example ? `<p>${escapeHTML(w.example)}</p>` : ""}
-      <button class="btn secondary small" onclick="speakSpecific('${escapeHTML(w.word)}')">🔊 發音</button>
-      ${favorites.includes(w.id) ? '<span>⭐</span>' : ''}
-      ${String(w.id).startsWith("custom_")
-        ? `<button class="btn danger small" onclick="deleteWord('${escapeHTML(w.id)}')">刪除</button>`
-        : ""}
+      ${w.example?`<p>${escapeHTML(w.example)}</p>`:""}
+      <button class="btn secondary small" onclick="speakText('${escapeHTML(w.word)}')">🔊 發音</button>
+      <button class="btn secondary small" onclick="toggleFavoriteById('${escapeHTML(w.id)}')">
+        ${favorites.includes(w.id)?"⭐ 已收藏":"☆ 收藏"}
+      </button>
+      <button class="btn danger small" onclick="deleteWord('${escapeHTML(w.id)}')">刪除</button>
     </div>
   `).join("");
 }
 
-function speakSpecific(word) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = "en-US";
-  speechSynthesis.speak(utterance);
+function toggleFavoriteById(id){
+  if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
+  else favorites.push(id);
+  saveAll();
+  refreshStats();
+  renderList();
+  renderFavorites();
 }
 
-function deleteWord(id) {
-  const word = customWords.find(w => w.id === id);
-  if (!word) return;
-  if (!confirm(`確定要刪除單字「${word.word}」嗎？`)) return;
-  customWords = customWords.filter(w => w.id !== id);
-  favorites = favorites.filter(f => f !== id);
+function deleteWord(id){
+  const word=customWords.find(w=>w.id===id);
+  if(!word)return;
+  if(!confirm(`確定刪除「${word.word}」嗎？`))return;
+  customWords=customWords.filter(w=>w.id!==id);
+  favorites=favorites.filter(x=>x!==id);
   saveAll();
   refreshStats();
   renderList();
@@ -477,64 +425,64 @@ function deleteWord(id) {
   updateLearningWords(false);
 }
 
-function renderCategories() {
-  const container = document.getElementById("categoryList");
-  container.innerHTML = categories.map(c => `
+function renderCategories(){
+  const container=document.getElementById("categoryList");
+  container.innerHTML=categories.map(c=>`
     <div class="category-item">
-      <div class="category-info">
-        ${escapeHTML(c.emoji)} ${escapeHTML(c.name)}
-        <span class="hint">（${allWords().filter(w => w.category === c.id).length} 個單字）</span>
-        ${c.builtin ? '<span class="hint">內建</span>' : '<span class="hint">自訂</span>'}
+      <div>
+        <strong>${escapeHTML(c.emoji)} ${escapeHTML(c.name)}</strong>
+        <span class="hint">（${customWords.filter(w=>w.category===c.id).length} 個單字）</span>
+        ${c.builtin?'<span class="hint">系統分類</span>':'<span class="hint">自訂分類</span>'}
       </div>
       <div class="category-actions">
-        <button class="btn secondary small" onclick="renameCategory('${escapeHTML(c.id)}')">✏️ 修改</button>
-        ${!c.builtin ? `<button class="btn danger small" onclick="deleteCategory('${escapeHTML(c.id)}')">刪除</button>` : ""}
+        ${c.id!=="uncategorized"?`
+          <button class="btn secondary small" onclick="renameCategory('${escapeHTML(c.id)}')">✏️ 修改</button>
+          ${!c.builtin?`<button class="btn danger small" onclick="deleteCategory('${escapeHTML(c.id)}')">刪除</button>`:""}
+        `:""}
       </div>
     </div>
   `).join("");
 }
 
-function addCategory(event) {
+function addCategory(event){
   event.preventDefault();
-  const name = document.getElementById("categoryName").value.trim();
-  const emoji = document.getElementById("categoryEmoji").value.trim() || "🌸";
+  const name=document.getElementById("categoryName").value.trim();
+  const emoji=document.getElementById("categoryEmoji").value.trim()||"🌸";
 
-  if (!name) return alert("請輸入分類名稱！");
-  if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+  if(!name)return alert("請輸入分類名稱！");
+  if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){
     return alert("這個分類名稱已經存在！");
   }
 
   categories.push({
-    id: "cat_" + Date.now(),
-    name,
-    emoji,
-    builtin: false
+    id:"cat_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+    name,emoji,builtin:false
   });
 
   saveAll();
   event.target.reset();
-  document.getElementById("categoryEmoji").value = "🌸";
+  document.getElementById("categoryEmoji").value="🌸";
   refreshCategorySelects();
   renderCategories();
   alert("新分類建立成功！🌱");
 }
 
-function renameCategory(id) {
-  const category = getCategory(id);
-  if (!category) return;
+function renameCategory(id){
+  const category=categories.find(c=>c.id===id);
+  if(!category)return;
 
-  const newName = prompt("請輸入新的分類名稱：", category.name);
-  if (newName === null) return;
-  const name = newName.trim();
+  const name=prompt("請輸入新的分類名稱：",category.name);
+  if(name===null)return;
+  const trimmed=name.trim();
 
-  if (!name) return alert("分類名稱不能空白！");
-  if (categories.some(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase())) {
+  if(!trimmed)return alert("分類名稱不能空白！");
+  if(categories.some(c=>c.id!==id&&c.name.toLowerCase()===trimmed.toLowerCase())){
     return alert("這個分類名稱已經存在！");
   }
 
-  const newEmoji = prompt("請輸入分類圖示（Emoji），不修改請按取消：", category.emoji);
-  category.name = name;
-  if (newEmoji !== null && newEmoji.trim()) category.emoji = newEmoji.trim();
+  const emoji=prompt("請輸入分類圖示（Emoji），不修改請按取消：",category.emoji);
+  category.name=trimmed;
+  if(emoji!==null&&emoji.trim())category.emoji=emoji.trim();
 
   saveAll();
   refreshCategorySelects();
@@ -544,40 +492,40 @@ function renameCategory(id) {
   updateLearningWords(false);
 }
 
-function deleteCategory(id) {
-  const category = categories.find(c => c.id === id);
-  if (!category || category.builtin) return;
+function deleteCategory(id){
+  const category=categories.find(c=>c.id===id);
+  if(!category||category.builtin)return;
 
-  if (!confirm(`確定刪除「${category.name}」分類嗎？\n分類中的單字會移至「未分類」，不會被刪除。`)) return;
+  if(!confirm(`確定刪除「${category.name}」嗎？\n其中的單字會移至「未分類」，不會被刪除。`))return;
 
-  customWords.forEach(word => {
-    if (word.category === id) word.category = "uncategorized";
+  customWords.forEach(w=>{
+    if(w.category===id)w.category="uncategorized";
   });
+  categories=categories.filter(c=>c.id!==id);
 
-  categories = categories.filter(c => c.id !== id);
   saveAll();
   refreshCategorySelects();
   renderCategories();
   renderList();
   updateLearningWords();
-  alert("分類已刪除，原本的單字已移至「未分類」。");
+  alert("分類已刪除，原有單字已移至未分類。");
 }
 
-function addWord(event) {
+function addWord(event){
   event.preventDefault();
-  const word = document.getElementById("newWord").value.trim();
-  const meaning = document.getElementById("newMeaning").value.trim();
-  const category = document.getElementById("newCategory").value || "mine";
-  const example = document.getElementById("newExample").value.trim();
+  const word=document.getElementById("newWord").value.trim();
+  const meaning=document.getElementById("newMeaning").value.trim();
+  const category=document.getElementById("newCategory").value||"uncategorized";
+  const example=document.getElementById("newExample").value.trim();
 
-  if (!word || !meaning) return alert("請填寫英文單字和中文意思！");
-  if (allWords().some(w => w.word.toLowerCase() === word.toLowerCase())) {
-    if (!confirm("這個英文單字已經存在，仍然要新增嗎？")) return;
+  if(!word||!meaning)return alert("請填寫英文單字和中文意思！");
+  if(customWords.some(w=>w.word.toLowerCase()===word.toLowerCase())){
+    if(!confirm("這個英文單字已經存在，仍要新增嗎？"))return;
   }
 
   customWords.push({
-    id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
-    word, meaning, category, example
+    id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),
+    word,meaning,category,example
   });
 
   saveAll();
@@ -586,55 +534,47 @@ function addWord(event) {
   renderList();
   renderCategories();
   updateLearningWords();
-  alert("新單字已經種進花園了！🌱");
+  alert("單字新增成功！🌱");
 }
 
-function renderFavorites() {
-  const words = allWords().filter(w => favorites.includes(w.id));
-  const container = document.getElementById("favoriteList");
+function renderFavorites(){
+  const words=allWords().filter(w=>favorites.includes(w.id));
+  const container=document.getElementById("favoriteList");
 
-  if (!words.length) {
-    container.innerHTML = '<div class="empty">還沒有收藏的單字，遇到喜歡的單字就按下 ⭐ 吧！</div>';
+  if(!words.length){
+    container.innerHTML='<div class="empty">還沒有收藏的單字 ⭐<br>新增單字並收藏，就會出現在這裡！</div>';
     return;
   }
 
-  container.innerHTML = words.map(w => `
+  container.innerHTML=words.map(w=>`
     <div class="word-item">
       <strong>${escapeHTML(w.word)}</strong>
       <p>${escapeHTML(w.meaning)}</p>
       <p>${escapeHTML(getCategoryLabel(w.category))}</p>
-      <button class="btn secondary small" onclick="speakSpecific('${escapeHTML(w.word)}')">🔊 發音</button>
-      <button class="btn danger small" onclick="removeFavorite('${escapeHTML(w.id)}')">取消收藏</button>
+      <button class="btn secondary small" onclick="speakText('${escapeHTML(w.word)}')">🔊 發音</button>
+      <button class="btn danger small" onclick="toggleFavoriteById('${escapeHTML(w.id)}')">取消收藏</button>
     </div>
   `).join("");
 }
 
-function removeFavorite(id) {
-  favorites = favorites.filter(f => f !== id);
-  saveAll();
-  refreshStats();
-  renderFavorites();
-  renderList();
-}
-
-function openPage(pageId) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+function openPage(pageId){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
   document.getElementById(pageId).classList.add("active");
   document.querySelector(`nav button[data-page="${pageId}"]`).classList.add("active");
 
-  if (pageId === "list") renderList();
-  if (pageId === "categories") renderCategories();
-  if (pageId === "favorites") renderFavorites();
+  if(pageId==="list")renderList();
+  if(pageId==="categories")renderCategories();
+  if(pageId==="favorites")renderFavorites();
 }
 
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => openPage(button.dataset.page));
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>openPage(button.dataset.page));
 });
 
-document.getElementById("learnCategory").addEventListener("change", () => updateLearningWords());
-document.getElementById("wordForm").addEventListener("submit", addWord);
-document.getElementById("categoryForm").addEventListener("submit", addCategory);
+document.getElementById("learnCategory").addEventListener("change",()=>updateLearningWords());
+document.getElementById("wordForm").addEventListener("submit",addWord);
+document.getElementById("categoryForm").addEventListener("submit",addCategory);
 
 refreshCategorySelects();
 refreshStats();

@@ -1,10 +1,293 @@
+
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>我的標題</h1>
-    </body>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Garden | 英文單字花園</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", sans-serif;
+  background: #f7f8f2;
+  color: #344b3b;
+}
+
+header {
+  padding: 24px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e6eadf;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.tag { color: #829381; font-size: 13px; }
+
+main {
+  max-width: 720px;
+  margin: 55px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #849184;
+  margin-bottom: 35px;
+}
+
+.progress {
+  background: #e5eade;
+  height: 7px;
+  border-radius: 20px;
+  margin: 15px 0 30px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: #78977c;
+  transition: width .3s;
+}
+
+.flashcard {
+  height: 300px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.card-inner {
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .6s;
+}
+
+.flashcard.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 22px;
+  background: #fffefa;
+  border: 1px solid #e7e9df;
+  box-shadow: 0 8px 25px #344b3b0d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  background: #edf3eb;
+}
+
+.word {
+  font-family: Georgia, serif;
+  font-size: 43px;
+  color: #52765b;
+}
+
+.meaning {
+  font-size: 29px;
+  margin-bottom: 15px;
+}
+
+.example {
+  color: #65766a;
+  line-height: 1.8;
+}
+
+.hint {
+  font-size: 12px;
+  color: #9aa397;
+  margin-top: 20px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  padding: 13px 25px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.primary {
+  background: #78977c;
+  color: white;
+}
+
+.secondary {
+  background: #e8ede4;
+  color: #52705a;
+}
+
+button:hover { opacity: .85; }
+
+footer {
+  text-align: center;
+  color: #9aa397;
+  font-size: 12px;
+  padding: 35px;
+}
+
+@media(max-width: 500px) {
+  main { margin: 30px auto; }
+  h1 { font-size: 30px; }
+  .flashcard { height: 270px; }
+  .word { font-size: 36px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">🌿 Word Garden.</div>
+  <div class="tag">ENGLISH VOCABULARY</div>
+</header>
+
+<main>
+  <div class="tag">YOUR DAILY ENGLISH JOURNEY</div>
+  <h1>Today's Words</h1>
+  <p class="subtitle">每天認識一個新單字，讓自己慢慢進步。</p>
+
+  <p id="counter">WORD 1 / 6</p>
+
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="card-inner">
+      <div class="card-face">
+        <div class="tag" id="category">DAILY LIFE</div>
+        <div class="word" id="word">Curious</div>
+        <p class="hint">點擊卡片，查看中文意思 ✦</p>
+      </div>
+
+      <div class="card-face card-back">
+        <div class="meaning" id="meaning">好奇的</div>
+        <div class="tag" id="part">形容詞 · Adjective</div>
+        <p class="example" id="example">
+          I am curious about the world.
+        </p>
+        <p class="hint">Keep learning, keep growing.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="secondary" onclick="changeCard(-1)">← 上一張</button>
+    <button class="primary" onclick="flipCard()">翻轉字卡</button>
+    <button class="secondary" onclick="changeCard(1)">下一張 →</button>
+  </div>
+</main>
+
+<footer>
+  WORD GARDEN · GROW YOUR VOCABULARY 🌱
+</footer>
+
+<script>
+const words = [
+  {
+    word: "Curious",
+    meaning: "好奇的",
+    part: "形容詞 · Adjective",
+    example: "I am curious about the world.",
+    category: "PERSONALITY"
+  },
+  {
+    word: "Improve",
+    meaning: "改善、進步",
+    part: "動詞 · Verb",
+    example: "I want to improve my English.",
+    category: "DAILY LIFE"
+  },
+  {
+    word: "Environment",
+    meaning: "環境",
+    part: "名詞 · Noun",
+    example: "We should protect our environment.",
+    category: "NATURE"
+  },
+  {
+    word: "Confident",
+    meaning: "有自信的",
+    part: "形容詞 · Adjective",
+    example: "Be confident in yourself.",
+    category: "PERSONALITY"
+  },
+  {
+    word: "Opportunity",
+    meaning: "機會",
+    part: "名詞 · Noun",
+    example: "This is a great opportunity.",
+    category: "LIFE"
+  },
+  {
+    word: "Discover",
+    meaning: "發現",
+    part: "動詞 · Verb",
+    example: "I love to discover new things.",
+    category: "DAILY LIFE"
+  }
+];
+
+let current = 0;
+
+function render() {
+  const item = words[current];
+
+  document.getElementById("word").textContent = item.word;
+  document.getElementById("meaning").textContent = item.meaning;
+  document.getElementById("part").textContent = item.part;
+  document.getElementById("example").textContent = item.example;
+  document.getElementById("category").textContent = item.category;
+  document.getElementById("counter").textContent =
+    `WORD ${current + 1} / ${words.length}`;
+
+  document.getElementById("progress").style.width =
+    ((current + 1) / words.length * 100) + "%";
+
+  document.getElementById("flashcard").classList.remove("flipped");
+}
+
+function flipCard() {
+  document.getElementById("flashcard").classList.toggle("flipped");
+}
+
+function changeCard(step) {
+  current = (current + step + words.length) % words.length;
+  render();
+}
+
+render();
+</script>
+</body>
 </html>

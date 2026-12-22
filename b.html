@@ -117,7 +117,7 @@ label {
   font-weight: 600;
 }
 
-input, select {
+input, select, textarea {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #dce5d9;
@@ -125,9 +125,18 @@ input, select {
   font-size: 15px;
   background: white;
   color: #35483a;
+  font-family: inherit;
 }
 
-input:focus, select:focus {
+textarea {
+  resize: vertical;
+  min-height: 135px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: monospace;
+}
+
+input:focus, select:focus, textarea:focus {
   outline: 2px solid #b9d0b9;
 }
 
@@ -388,12 +397,14 @@ footer {
 
 .modal-box {
   background: white;
-  max-width: 440px;
+  max-width: 460px;
   width: 100%;
-  padding: 32px 26px;
+  padding: 30px 24px;
   border-radius: 24px;
   box-shadow: 0 12px 35px #355c4520;
   text-align: center;
+  max-height: 92vh;
+  overflow-y: auto;
 }
 
 .modal-box h2 {
@@ -499,6 +510,8 @@ footer {
         🔑 加入別人的花園
         <span class="choice-sub">輸入對方設定的密碼，同步同一份單字卡</span>
       </button>
+
+      <button type="button" class="btn secondary small" id="welcomeConfigBtn" style="margin-top: 12px;">⚙️ 雲端設定 (Firebase)</button>
     </div>
 
     <form id="joinForm" style="display: none; margin-top: 10px;">
@@ -525,6 +538,31 @@ footer {
   </div>
 </div>
 
+<!-- ⚙️ 雲端設定彈窗（直接貼上 Firebase 設定） -->
+<div class="modal-overlay hidden" id="configOverlay">
+  <div class="modal-box" style="text-align: left;">
+    <h2 style="text-align: center;">⚙️ 雲端設定 (Firebase)</h2>
+    <p style="text-align: center; margin-bottom: 10px;">
+      從 Firebase 複製 <code>firebaseConfig</code> 後，<strong>整段貼到下方框框</strong>按儲存即可！不用改程式碼。
+    </p>
+    <form id="configForm">
+      <textarea id="configTextarea" placeholder='貼上類似這段內容：
+const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "xxx.firebaseapp.com",
+  projectId: "xxx",
+  storageBucket: "xxx.appspot.com",
+  messagingSenderId: "123456",
+  appId: "1:123456:web:abc"
+};'></textarea>
+      <div class="modal-error" id="configError" style="text-align: center;"></div>
+      <button type="submit" class="btn" style="width: 100%; margin: 8px 0 0;">✅ 儲存並連線</button>
+      <button type="button" class="btn danger small" id="clearConfigBtn" style="width: 100%; margin: 8px 0 0;">清除目前設定</button>
+      <button type="button" class="btn secondary" id="closeConfigBtn" style="width: 100%; margin: 8px 0 0;">關閉</button>
+    </form>
+  </div>
+</div>
+
 <header>
   <div class="logo">🌱 Word Garden</div>
   <div class="subtitle">
@@ -533,6 +571,7 @@ footer {
   <div class="sync-bar">
     <span class="sync-badge" id="syncStatus">🏠 個人花園（僅存於此裝置）</span>
     <button class="btn small" id="openInviteBtn" type="button">🔗 設定密碼邀請別人</button>
+    <button class="btn secondary small" id="openConfigBtn" type="button">⚙️ 雲端設定</button>
     <button class="btn secondary small" id="switchGardenBtn" type="button">🚪 返回首頁切換</button>
   </div>
 </header>
@@ -731,40 +770,19 @@ Made with 🌱 and a little bit of English
 
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ==================================================
-// 請將你在 Firebase 取得的設定貼到下方（用來雲端同步）：
-// ==================================================
-const firebaseConfig = {
-  apiKey: "填入你的_apiKey",
-  authDomain: "填入你的_authDomain",
-  projectId: "填入你的_projectId",
-  storageBucket: "填入你的_storageBucket",
-  messagingSenderId: "填入你的_messagingSenderId",
-  appId: "填入你的_appId"
+const LOCAL_STORAGE = {
+  mode: "wordGarden_mode_v8",
+  roomId: "wordGarden_roomId_v8",
+  data: "wordGarden_localData_v8",
+  firebaseConfig: "wordGarden_firebaseConfig_v8"
 };
-// ==================================================
 
 let db = null;
 let unsubscribeSnapshot = null;
 let currentRoomId = null;
-
-try {
-  if (!firebaseConfig.apiKey.startsWith("填入")) {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-  }
-} catch (err) {
-  console.error("Firebase 初始化失敗：", err);
-}
-
-const LOCAL_STORAGE = {
-  mode: "wordGarden_mode_v7",      // "local" | "cloud"
-  roomId: "wordGarden_roomId_v7",
-  data: "wordGarden_localData_v7"
-};
 
 let categories = [];
 let customWords = [];
@@ -772,6 +790,58 @@ let favorites = [];
 let progress = { category: "all", index: 0, reviews: {} };
 let currentWords = [];
 let currentIndex = 0;
+
+function parseFirebaseConfig(text) {
+  const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+  const config = {};
+  keys.forEach(k => {
+    const match = text.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+    if (match) config[k] = match[1].trim();
+  });
+  if (!config.apiKey || !config.projectId) {
+    throw new Error("找不到有效的 apiKey 或 projectId，請確認有完整貼上 firebaseConfig。");
+  }
+  return config;
+}
+
+async function initFirebaseFromSavedConfig() {
+  const saved = localStorage.getItem(LOCAL_STORAGE.firebaseConfig);
+  if (!saved) {
+    db = null;
+    return false;
+  }
+  try {
+    const cfg = JSON.parse(saved);
+    if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+    const apps = getApps();
+    for (const a of apps) {
+      await deleteApp(a);
+    }
+    const app = initializeApp(cfg);
+    db = getFirestore(app);
+    return true;
+  } catch (err) {
+    console.error("Firebase 初始化失敗：", err);
+    db = null;
+    return false;
+  }
+}
+
+function openConfigModal() {
+  const saved = localStorage.getItem(LOCAL_STORAGE.firebaseConfig);
+  const ta = document.getElementById("configTextarea");
+  if (saved) {
+    try {
+      ta.value = JSON.stringify(JSON.parse(saved), null, 2);
+    } catch {
+      ta.value = "";
+    }
+  } else {
+    ta.value = "";
+  }
+  document.getElementById("configError").textContent = "";
+  document.getElementById("configOverlay").classList.remove("hidden");
+}
 
 function setSyncStatus(text) {
   document.getElementById("syncStatus").textContent = text;
@@ -838,7 +908,6 @@ function loadLocalData() {
 }
 
 async function saveAll() {
-  // 總是同步備份一份在本地
   localStorage.setItem(LOCAL_STORAGE.data, JSON.stringify({
     categories,
     customWords,
@@ -881,7 +950,6 @@ function subscribeRoom(roomId) {
   });
 }
 
-// 1. 建立自己的花園（免密碼直接開始）
 function startOwnGarden() {
   if (unsubscribeSnapshot) {
     unsubscribeSnapshot();
@@ -898,13 +966,13 @@ function startOwnGarden() {
   refreshAllUI(progress.index || 0);
 }
 
-// 2. 加入別人的花園（需輸入密碼）
 async function joinGardenByPassword(pw) {
   const errEl = document.getElementById("joinError");
   errEl.textContent = "";
 
   if (!db) {
-    errEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位。";
+    openConfigModal();
+    document.getElementById("configError").textContent = "請先貼上 Firebase 設定，再加入別人的花園！";
     return;
   }
   if (!pw || pw.length < 4) {
@@ -942,13 +1010,14 @@ async function joinGardenByPassword(pw) {
   }
 }
 
-// 3. 建立完成後：設定邀請密碼，將目前單字卡同步上雲端
 async function setInvitePassword(pw) {
   const errEl = document.getElementById("inviteError");
   errEl.textContent = "";
 
   if (!db) {
-    errEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位才能分享給別人。";
+    document.getElementById("inviteOverlay").classList.add("hidden");
+    openConfigModal();
+    document.getElementById("configError").textContent = "請先貼上 Firebase 設定，才能上傳雲端並分享給別人！";
     return;
   }
   if (!pw || pw.length < 4) {
@@ -967,15 +1036,15 @@ async function setInvitePassword(pw) {
     document.getElementById("inviteOverlay").classList.add("hidden");
     document.getElementById("openInviteBtn").textContent = "🔑 變更邀請密碼";
     document.getElementById("invitePasswordInput").value = "";
-    alert(`設定成功！🌱\n\n你的分享密碼是：${pw}\n\n把這個網頁跟密碼傳給朋友，對方選「加入別人的花園」並輸入密碼就能一起使用！`);
+    alert(`設定成功！🌱\n\n你的分享密碼是：${pw}\n\n把密碼告訴朋友，對方選「加入別人的花園」並輸入密碼就能一起使用！`);
   } catch (err) {
     console.error("設定密碼失敗：", err);
     errEl.textContent = "上傳雲端失敗，請檢查 Firebase 設定。";
   }
 }
 
-// 啟動時自動回復上次模式
 async function initApp() {
+  await initFirebaseFromSavedConfig();
   const mode = localStorage.getItem(LOCAL_STORAGE.mode);
   const savedRoom = localStorage.getItem(LOCAL_STORAGE.roomId);
 
@@ -1378,7 +1447,7 @@ function renderFavorites() {
 
 function exportBackup() {
   const data = {
-    version: 7,
+    version: 8,
     exportedAt: new Date().toISOString(),
     categories,
     customWords,
@@ -1440,7 +1509,7 @@ function openPage(id) {
   if (id === "favorites") renderFavorites();
 }
 
-// 歡迎畫面與密碼彈窗事件
+// 歡迎畫面與彈窗事件
 document.getElementById("createOwnBtn").addEventListener("click", startOwnGarden);
 
 document.getElementById("showJoinBtn").addEventListener("click", () => {
@@ -1461,6 +1530,11 @@ document.getElementById("joinForm").addEventListener("submit", e => {
 });
 
 document.getElementById("openInviteBtn").addEventListener("click", () => {
+  if (!db) {
+    openConfigModal();
+    document.getElementById("configError").textContent = "請先貼上 Firebase 設定，才能使用密碼分享功能！";
+    return;
+  }
   document.getElementById("inviteError").textContent = "";
   document.getElementById("inviteOverlay").classList.remove("hidden");
   document.getElementById("invitePasswordInput").focus();
@@ -1473,6 +1547,45 @@ document.getElementById("closeInviteBtn").addEventListener("click", () => {
 document.getElementById("setPasswordForm").addEventListener("submit", e => {
   e.preventDefault();
   setInvitePassword(document.getElementById("invitePasswordInput").value.trim());
+});
+
+// 雲端設定按鈕與表單
+document.getElementById("welcomeConfigBtn").addEventListener("click", openConfigModal);
+document.getElementById("openConfigBtn").addEventListener("click", openConfigModal);
+document.getElementById("closeConfigBtn").addEventListener("click", () => {
+  document.getElementById("configOverlay").classList.add("hidden");
+});
+
+document.getElementById("configForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const errEl = document.getElementById("configError");
+  errEl.textContent = "";
+  const rawText = document.getElementById("configTextarea").value.trim();
+  if (!rawText) {
+    errEl.textContent = "請貼上 firebaseConfig 設定內容。";
+    return;
+  }
+  try {
+    const cfg = parseFirebaseConfig(rawText);
+    localStorage.setItem(LOCAL_STORAGE.firebaseConfig, JSON.stringify(cfg));
+    const ok = await initFirebaseFromSavedConfig();
+    if (!ok) {
+      errEl.textContent = "初始化失敗，請確認貼上的設定是否完整。";
+      return;
+    }
+    document.getElementById("configOverlay").classList.add("hidden");
+    alert("✅ 雲端設定成功！現在你可以設定密碼邀請別人，或加入別人的花園了。");
+  } catch (err) {
+    errEl.textContent = err.message;
+  }
+});
+
+document.getElementById("clearConfigBtn").addEventListener("click", () => {
+  if (!confirm("確定要清除已儲存的 Firebase 設定嗎？")) return;
+  localStorage.removeItem(LOCAL_STORAGE.firebaseConfig);
+  db = null;
+  document.getElementById("configTextarea").value = "";
+  document.getElementById("configError").textContent = "已清除設定。";
 });
 
 document.getElementById("switchGardenBtn").addEventListener("click", () => {

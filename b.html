@@ -602,7 +602,7 @@ let favorites = loadJSON(STORAGE.favorites, []);
 let progress = loadJSON(STORAGE.progress, {
   category: "all",
   index: 0,
-  reviews: {} // { [wordId]: { count: number, lastReviewed: string } }
+  reviews: {}
 });
 
 if (!Array.isArray(categories)) categories = [];
@@ -632,10 +632,14 @@ let currentIndex = 0;
 
 
 function saveAll() {
-  localStorage.setItem(STORAGE.categories, JSON.stringify(categories));
-  localStorage.setItem(STORAGE.words, JSON.stringify(customWords));
-  localStorage.setItem(STORAGE.favorites, JSON.stringify(favorites));
-  localStorage.setItem(STORAGE.progress, JSON.stringify(progress));
+  try {
+    localStorage.setItem(STORAGE.categories, JSON.stringify(categories));
+    localStorage.setItem(STORAGE.words, JSON.stringify(customWords));
+    localStorage.setItem(STORAGE.favorites, JSON.stringify(favorites));
+    localStorage.setItem(STORAGE.progress, JSON.stringify(progress));
+  } catch (err) {
+    console.warn("無法儲存至 localStorage：", err);
+  }
 }
 
 

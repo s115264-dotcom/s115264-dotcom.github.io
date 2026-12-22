@@ -40,6 +40,24 @@ header {
   margin-top: 5px;
 }
 
+.sync-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--dark);
+}
+
+.sync-badge {
+  background: #ffffffc9;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
 nav {
   display: flex;
   justify-content: center;
@@ -351,6 +369,56 @@ footer {
   font-size: 13px;
 }
 
+/* 密碼登入遮罩 */
+.lock-overlay {
+  position: fixed;
+  inset: 0;
+  background: #e9f1e5f5;
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.lock-overlay.hidden {
+  display: none;
+}
+
+.lock-box {
+  background: white;
+  max-width: 420px;
+  width: 100%;
+  padding: 32px 28px;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px #355c4520;
+  text-align: center;
+}
+
+.lock-box h2 {
+  margin-top: 0;
+}
+
+.lock-box p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lock-box input {
+  text-align: center;
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+.lock-error {
+  color: #9c5145;
+  font-size: 13px;
+  margin-top: 10px;
+  min-height: 18px;
+}
+
 @media(max-width:550px) {
   .stats {
     grid-template-columns: repeat(3, 1fr);
@@ -378,10 +446,28 @@ footer {
 
 <body>
 
+<!-- 密碼同步登入畫面 -->
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-box">
+    <div class="logo" style="font-size: 30px; margin-bottom: 8px;">🔐 Word Garden</div>
+    <p>請輸入你的專屬花園密碼。<br>在不同裝置輸入<strong>同一組密碼</strong>，即可即時共用與同步同一份單字卡！</p>
+    <form id="loginForm">
+      <input type="password" id="passwordInput" placeholder="輸入自訂密碼（至少 4 碼）" autocomplete="current-password" required>
+      <div class="lock-error" id="lockError"></div>
+      <button type="submit" class="btn" style="width: 100%; margin: 10px 0 0;">🌱 進入花園</button>
+    </form>
+    <p style="font-size: 12px; margin-top: 14px;">首次輸入新密碼會自動建立一份新的雲端單字卡。<br>建議使用只有你知道的密碼。</p>
+  </div>
+</div>
+
 <header>
   <div class="logo">🌱 Word Garden</div>
   <div class="subtitle">
     你的專屬英文單字花園，從第一個單字開始
+  </div>
+  <div class="sync-bar">
+    <span class="sync-badge" id="syncStatus">☁️ 尚未連線</span>
+    <button class="btn secondary small" id="switchPasswordBtn" type="button">🔑 切換密碼 / 登出</button>
   </div>
 </header>
 
@@ -423,7 +509,7 @@ footer {
 
 <div class="flashcard-wrap">
 
-<div class="flashcard" id="flashcard" onclick="flipCard()">
+<div class="flashcard" id="flashcard">
 
 <div class="card-face">
   <div class="word" id="frontWord">🌱</div>
@@ -444,9 +530,9 @@ footer {
 
 <div class="controls">
 
-<button class="btn secondary" onclick="previousWord()">← 上一個</button>
-<button class="btn secondary" onclick="toggleFavorite()">⭐ 收藏</button>
-<button class="btn secondary" onclick="nextWord()">下一個 →</button>
+<button class="btn secondary" id="prevBtn" type="button">← 上一個</button>
+<button class="btn secondary" id="favBtn" type="button">⭐ 收藏</button>
+<button class="btn secondary" id="nextBtn" type="button">下一個 →</button>
 
 <p class="hint" id="progress">目前還沒有單字</p>
 
@@ -549,12 +635,12 @@ footer {
 <div class="panel">
   <h3>💾 資料與學習紀錄備份</h3>
   <p class="hint">
-    網頁會自動把你的字卡、分類與複習進度儲存在這個瀏覽器中。你也可以匯出成檔案保存，隨時換裝置或還原。
+    除了雲端自動同步外，你也可以匯出成檔案備份，隨時手動還原。
   </p>
   <div class="backup-actions">
-    <button class="btn" type="button" onclick="exportBackup()">⬇️ 匯出備份檔 (.json)</button>
-    <button class="btn secondary" type="button" onclick="document.getElementById('importFile').click()">⬆️ 匯入還原</button>
-    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+    <button class="btn" type="button" id="exportBtn">⬇️ 匯出備份檔 (.json)</button>
+    <button class="btn secondary" type="button" id="importBtn">⬆️ 匯入還原</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
   </div>
 </div>
 
@@ -578,70 +664,206 @@ Made with 🌱 and a little bit of English
 </footer>
 
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const STORAGE = {
-  words: "wordGarden_customWords_v6",
-  categories: "wordGarden_categories_v6",
-  favorites: "wordGarden_favorites_v6",
-  progress: "wordGarden_progress_v6"
+// ==================================================
+// 請將你在 Firebase 取得的設定貼到下方：
+// ==================================================
+const firebaseConfig = {
+  apiKey: "填入你的_apiKey",
+  authDomain: "填入你的_authDomain",
+  projectId: "填入你的_projectId",
+  storageBucket: "填入你的_storageBucket",
+  messagingSenderId: "填入你的_messagingSenderId",
+  appId: "填入你的_appId"
 };
+// ==================================================
 
-function loadJSON(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
-  } catch {
-    return fallback;
+let db = null;
+let unsubscribeSnapshot = null;
+let currentRoomId = null;
+
+try {
+  if (!firebaseConfig.apiKey.startsWith("填入")) {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
   }
+} catch (err) {
+  console.error("Firebase 初始化失敗：", err);
 }
 
-let categories = loadJSON(STORAGE.categories, []);
-let customWords = loadJSON(STORAGE.words, []);
-let favorites = loadJSON(STORAGE.favorites, []);
-let progress = loadJSON(STORAGE.progress, {
-  category: "all",
-  index: 0,
-  reviews: {}
-});
+const LOCAL_ROOM_KEY = "wordGarden_lastRoomId";
 
-if (!Array.isArray(categories)) categories = [];
-if (!Array.isArray(customWords)) customWords = [];
-if (!Array.isArray(favorites)) favorites = [];
-if (!progress || typeof progress !== "object") {
-  progress = { category: "all", index: 0, reviews: {} };
-}
-if (!progress.reviews || typeof progress.reviews !== "object") {
-  progress.reviews = {};
-}
-
-customWords.forEach(w => {
-  if (!categories.some(c => c.id === w.category)) {
-    w.category = "";
-  }
-  if (typeof w.pos !== "string") {
-    w.pos = "";
-  }
-});
-
-// 確保收藏清單只保留現存的單字 ID
-favorites = favorites.filter(id => customWords.some(w => w.id === id));
-
+let categories = [];
+let customWords = [];
+let favorites = [];
+let progress = { category: "all", index: 0, reviews: {} };
 let currentWords = [];
 let currentIndex = 0;
 
+function setSyncStatus(text) {
+  document.getElementById("syncStatus").textContent = text;
+}
 
-function saveAll() {
+// 將密碼轉成安全的 SHA-256 雜湊字串作為雲端文件 ID（不會直接存明文密碼）
+async function hashPassword(pw) {
+  const data = new TextEncoder().encode("wordGarden::" + pw);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hashBuffer)]
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function normalizeData() {
+  if (!Array.isArray(categories)) categories = [];
+  if (!Array.isArray(customWords)) customWords = [];
+  if (!Array.isArray(favorites)) favorites = [];
+  if (!progress || typeof progress !== "object") {
+    progress = { category: "all", index: 0, reviews: {} };
+  }
+  if (!progress.reviews || typeof progress.reviews !== "object") {
+    progress.reviews = {};
+  }
+
+  customWords.forEach(w => {
+    if (!categories.some(c => c.id === w.category)) w.category = "";
+    if (typeof w.pos !== "string") w.pos = "";
+  });
+
+  favorites = favorites.filter(id => customWords.some(w => w.id === id));
+}
+
+function refreshAllUI(restoreIndex = null) {
+  normalizeData();
+  refreshCategorySelects();
+  refreshPOSSelect();
+  refreshStats();
+  updateLearningWords(false, restoreIndex !== null ? restoreIndex : progress.index || 0);
+  renderList();
+  renderCategories();
+  renderFavorites();
+}
+
+async function saveAll() {
+  if (!db || !currentRoomId) return;
+  setSyncStatus("☁️ 同步中...");
   try {
-    localStorage.setItem(STORAGE.categories, JSON.stringify(categories));
-    localStorage.setItem(STORAGE.words, JSON.stringify(customWords));
-    localStorage.setItem(STORAGE.favorites, JSON.stringify(favorites));
-    localStorage.setItem(STORAGE.progress, JSON.stringify(progress));
+    await setDoc(doc(db, "wordGardens", currentRoomId), {
+      categories,
+      customWords,
+      favorites,
+      progress,
+      updatedAt: new Date().toISOString()
+    });
+    setSyncStatus("☁️ 已同步至雲端");
   } catch (err) {
-    console.warn("無法儲存至 localStorage：", err);
+    console.error("雲端儲存失敗：", err);
+    setSyncStatus("⚠️ 同步失敗");
   }
 }
 
+async function enterGardenWithPassword(pw) {
+  const errorEl = document.getElementById("lockError");
+  errorEl.textContent = "";
+
+  if (!db) {
+    errorEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位。";
+    return;
+  }
+
+  if (pw.length < 4) {
+    errorEl.textContent = "密碼請至少輸入 4 個字元。";
+    return;
+  }
+
+  setSyncStatus("☁️ 連線中...");
+  const roomId = await hashPassword(pw);
+  currentRoomId = roomId;
+  localStorage.setItem(LOCAL_ROOM_KEY, roomId);
+
+  if (unsubscribeSnapshot) {
+    unsubscribeSnapshot();
+    unsubscribeSnapshot = null;
+  }
+
+  try {
+    const ref = doc(db, "wordGardens", roomId);
+    const snap = await getDoc(ref);
+
+    if (snap.exists()) {
+      const data = snap.data();
+      categories = data.categories || [];
+      customWords = data.customWords || [];
+      favorites = data.favorites || [];
+      progress = data.progress || { category: "all", index: 0, reviews: {} };
+    } else {
+      categories = [];
+      customWords = [];
+      favorites = [];
+      progress = { category: "all", index: 0, reviews: {} };
+      await saveAll();
+    }
+
+    document.getElementById("lockOverlay").classList.add("hidden");
+    setSyncStatus("☁️ 已同步至雲端");
+    refreshAllUI(progress.index || 0);
+
+    // 監聽其他裝置的即時變更
+    unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+      if (!docSnap.exists()) return;
+      const data = docSnap.data();
+      categories = data.categories || [];
+      customWords = data.customWords || [];
+      favorites = data.favorites || [];
+      progress = data.progress || { category: "all", index: 0, reviews: {} };
+      refreshAllUI(progress.index || 0);
+      setSyncStatus("☁️ 已即時同步");
+    });
+  } catch (err) {
+    console.error("讀取雲端失敗：", err);
+    errorEl.textContent = "連線失敗，請檢查 Firebase 設定與 Firestore 規則是否已開啟。";
+    setSyncStatus("⚠️ 連線失敗");
+  }
+}
+
+async function autoResumeLastGarden() {
+  if (!db) return;
+  const savedRoomId = localStorage.getItem(LOCAL_ROOM_KEY);
+  if (!savedRoomId) return;
+
+  currentRoomId = savedRoomId;
+  const ref = doc(db, "wordGardens", savedRoomId);
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return;
+
+    const data = snap.data();
+    categories = data.categories || [];
+    customWords = data.customWords || [];
+    favorites = data.favorites || [];
+    progress = data.progress || { category: "all", index: 0, reviews: {} };
+
+    document.getElementById("lockOverlay").classList.add("hidden");
+    setSyncStatus("☁️ 已同步至雲端");
+    refreshAllUI(progress.index || 0);
+
+    unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+      if (!docSnap.exists()) return;
+      const d = docSnap.data();
+      categories = d.categories || [];
+      customWords = d.customWords || [];
+      favorites = d.favorites || [];
+      progress = d.progress || { category: "all", index: 0, reviews: {} };
+      refreshAllUI(progress.index || 0);
+      setSyncStatus("☁️ 已即時同步");
+    });
+  } catch (err) {
+    console.warn("自動連線失敗，請重新輸入密碼：", err);
+  }
+}
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -653,25 +875,19 @@ function escapeHTML(value) {
   }[c]));
 }
 
-
 function getCategory(id) {
   return categories.find(c => c.id === id);
 }
 
-
 function getCategoryLabel(id) {
   const c = getCategory(id);
-  return c
-    ? `${c.emoji ? c.emoji + " " : ""}${c.name}`
-    : "尚未指定分類";
+  return c ? `${c.emoji ? c.emoji + " " : ""}${c.name}` : "尚未指定分類";
 }
-
 
 function getReviewInfo(wordId) {
   const r = progress.reviews[wordId];
   return r ? r : { count: 0, lastReviewed: "" };
 }
-
 
 function recordReview(wordId) {
   if (!wordId) return;
@@ -683,14 +899,12 @@ function recordReview(wordId) {
   saveAll();
 }
 
-
 function clearPOSSelection() {
   document.getElementById("newPOS").value = "";
   document.querySelectorAll("#posPicker .pos-chip").forEach(btn => {
     btn.classList.remove("selected");
   });
 }
-
 
 function refreshCategorySelects() {
   const learn = document.getElementById("learnCategory");
@@ -714,32 +928,19 @@ function refreshCategorySelects() {
 
   list.add(new Option("尚未指定分類", "none"));
 
-  if ([...learn.options].some(o => o.value === lv)) {
-    learn.value = lv;
-  } else {
-    learn.value = "all";
-  }
+  if ([...learn.options].some(o => o.value === lv)) learn.value = lv;
+  else learn.value = "all";
 
-  if ([...list.options].some(o => o.value === sv)) {
-    list.value = sv;
-  }
-
-  if ([...add.options].some(o => o.value === av)) {
-    add.value = av;
-  }
+  if ([...list.options].some(o => o.value === sv)) list.value = sv;
+  if ([...add.options].some(o => o.value === av)) add.value = av;
 }
-
 
 function refreshPOSSelect() {
   const el = document.getElementById("listPOS");
   const old = el.value;
 
   const values = [
-    ...new Set(
-      customWords
-        .map(w => (w.pos || "").trim())
-        .filter(Boolean)
-    )
+    ...new Set(customWords.map(w => (w.pos || "").trim()).filter(Boolean))
   ].sort((a, b) => a.localeCompare(b, "zh-Hant"));
 
   el.innerHTML =
@@ -747,19 +948,14 @@ function refreshPOSSelect() {
     '<option value="none">未指定詞性</option>';
 
   values.forEach(p => el.add(new Option(p, p)));
-
-  if ([...el.options].some(o => o.value === old)) {
-    el.value = old;
-  }
+  if ([...el.options].some(o => o.value === old)) el.value = old;
 }
-
 
 function refreshStats() {
   document.getElementById("totalCount").textContent = customWords.length;
   document.getElementById("favoriteCount").textContent = favorites.length;
   document.getElementById("categoryCount").textContent = categories.length;
 }
-
 
 function updateLearningWords(reset = true, restoreIndex = null) {
   const selected = document.getElementById("learnCategory").value || "all";
@@ -778,15 +974,11 @@ function updateLearningWords(reset = true, restoreIndex = null) {
 
   progress.category = selected;
   progress.index = currentIndex;
-  saveAll();
-
   showCard();
 }
 
-
 function showCard() {
   document.getElementById("flashcard").classList.remove("flipped");
-
   const w = currentWords[currentIndex];
 
   if (!w) {
@@ -800,16 +992,13 @@ function showCard() {
   }
 
   const info = getReviewInfo(w.id);
-
   document.getElementById("frontWord").textContent = w.word;
   document.getElementById("backMeaning").textContent = w.meaning;
   document.getElementById("backPOS").textContent = w.pos || "未指定詞性";
   document.getElementById("backExample").textContent = w.example || "";
-
   document.getElementById("progress").textContent =
     `${currentIndex + 1} / ${currentWords.length}（此卡已複習 ${info.count} 次）`;
 }
-
 
 function flipCard() {
   if (!currentWords.length) return;
@@ -825,7 +1014,6 @@ function flipCard() {
   }
 }
 
-
 function nextWord() {
   if (!currentWords.length) return;
   currentIndex = (currentIndex + 1) % currentWords.length;
@@ -833,7 +1021,6 @@ function nextWord() {
   saveAll();
   showCard();
 }
-
 
 function previousWord() {
   if (!currentWords.length) return;
@@ -843,14 +1030,12 @@ function previousWord() {
   showCard();
 }
 
-
 function toggleFavorite() {
   const w = currentWords[currentIndex];
   if (!w) return;
   toggleFavoriteById(w.id);
   alert(favorites.includes(w.id) ? "已加入收藏 ⭐" : "已取消收藏");
 }
-
 
 function toggleFavoriteById(id) {
   favorites = favorites.includes(id)
@@ -861,7 +1046,6 @@ function toggleFavoriteById(id) {
   renderList();
   renderFavorites();
 }
-
 
 function renderList() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -901,7 +1085,6 @@ function renderList() {
   }).join("");
 }
 
-
 function deleteWord(id) {
   const w = customWords.find(x => x.id === id);
   if (!w || !confirm(`確定刪除「${w.word}」嗎？`)) return;
@@ -911,13 +1094,8 @@ function deleteWord(id) {
   delete progress.reviews[id];
 
   saveAll();
-  refreshPOSSelect();
-  refreshStats();
-  renderList();
-  renderFavorites();
-  updateLearningWords(false);
+  refreshAllUI();
 }
-
 
 function renderCategories() {
   const box = document.getElementById("categoryList");
@@ -942,7 +1120,6 @@ function renderCategories() {
   `).join("");
 }
 
-
 function addCategory(e) {
   e.preventDefault();
   const name = document.getElementById("categoryName").value.trim();
@@ -959,15 +1136,11 @@ function addCategory(e) {
     emoji
   });
 
-  saveAll();
   e.target.reset();
-  refreshCategorySelects();
-  refreshStats();
-  renderCategories();
-  renderList();
+  saveAll();
+  refreshAllUI();
   alert("新分類建立成功！🌱");
 }
-
 
 function renameCategory(id) {
   const c = getCategory(id);
@@ -984,13 +1157,8 @@ function renameCategory(id) {
   c.emoji = emoji === null ? c.emoji : emoji.trim();
 
   saveAll();
-  refreshCategorySelects();
-  renderCategories();
-  renderList();
-  renderFavorites();
-  updateLearningWords(false);
+  refreshAllUI();
 }
-
 
 function deleteCategory(id) {
   const c = getCategory(id);
@@ -1006,15 +1174,9 @@ function deleteCategory(id) {
   if (progress.category === id) progress.category = "all";
 
   saveAll();
-  refreshCategorySelects();
-  refreshStats();
-  renderCategories();
-  renderList();
-  renderFavorites();
-  updateLearningWords();
+  refreshAllUI(0);
   alert("分類已刪除，原本的單字已保留下來。");
 }
-
 
 function addWord(e) {
   e.preventDefault();
@@ -1042,18 +1204,12 @@ function addWord(e) {
     example
   });
 
-  saveAll();
   e.target.reset();
   clearPOSSelection();
-  refreshStats();
-  refreshPOSSelect();
-  renderList();
-  renderCategories();
-  renderFavorites();
-  updateLearningWords(false);
+  saveAll();
+  refreshAllUI();
   alert("單字新增成功！🌱");
 }
-
 
 function renderFavorites() {
   const words = customWords.filter(w => favorites.includes(w.id));
@@ -1081,7 +1237,6 @@ function renderFavorites() {
   }).join("");
 }
 
-
 function exportBackup() {
   const data = {
     version: 6,
@@ -1100,7 +1255,6 @@ function exportBackup() {
   URL.revokeObjectURL(url);
 }
 
-
 function importBackup(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -1112,7 +1266,7 @@ function importBackup(event) {
       if (!Array.isArray(data.customWords) || !Array.isArray(data.categories)) {
         throw new Error("格式不正確");
       }
-      if (!confirm(`確定要匯入這份備份嗎？（共 ${data.customWords.length} 個單字）\n這將會覆蓋目前的資料。`)) {
+      if (!confirm(`確定要匯入這份備份嗎？（共 ${data.customWords.length} 個單字）\n這將會覆蓋目前的雲端資料。`)) {
         return;
       }
       categories = data.categories;
@@ -1124,14 +1278,8 @@ function importBackup(event) {
       if (!progress.reviews) progress.reviews = {};
 
       saveAll();
-      refreshCategorySelects();
-      refreshPOSSelect();
-      refreshStats();
-      updateLearningWords(false, progress.index || 0);
-      renderList();
-      renderCategories();
-      renderFavorites();
-      alert("備份還原成功！🌱");
+      refreshAllUI(progress.index || 0);
+      alert("備份還原並同步成功！🌱");
     } catch {
       alert("匯入失敗，請確認選擇的是正確的 Word Garden 備份檔 (.json)。");
     } finally {
@@ -1140,7 +1288,6 @@ function importBackup(event) {
   };
   reader.readAsText(file);
 }
-
 
 function openPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -1154,10 +1301,40 @@ function openPage(id) {
   if (id === "favorites") renderFavorites();
 }
 
+// 綁定所有事件
+document.getElementById("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const pw = document.getElementById("passwordInput").value.trim();
+  enterGardenWithPassword(pw);
+});
+
+document.getElementById("switchPasswordBtn").addEventListener("click", () => {
+  if (unsubscribeSnapshot) {
+    unsubscribeSnapshot();
+    unsubscribeSnapshot = null;
+  }
+  localStorage.removeItem(LOCAL_ROOM_KEY);
+  currentRoomId = null;
+  document.getElementById("passwordInput").value = "";
+  document.getElementById("lockError").textContent = "";
+  setSyncStatus("☁️ 尚未連線");
+  document.getElementById("lockOverlay").classList.remove("hidden");
+});
 
 document.querySelectorAll("nav button").forEach(b => {
   b.addEventListener("click", () => openPage(b.dataset.page));
 });
+
+document.getElementById("flashcard").addEventListener("click", flipCard);
+document.getElementById("prevBtn").addEventListener("click", previousWord);
+document.getElementById("nextBtn").addEventListener("click", nextWord);
+document.getElementById("favBtn").addEventListener("click", toggleFavorite);
+
+document.getElementById("exportBtn").addEventListener("click", exportBackup);
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", importBackup);
 
 document.getElementById("posPicker").addEventListener("click", e => {
   const chip = e.target.closest(".pos-chip");
@@ -1178,7 +1355,10 @@ document.getElementById("posPicker").addEventListener("click", e => {
   }
 });
 
-document.getElementById("learnCategory").addEventListener("change", () => updateLearningWords(true));
+document.getElementById("learnCategory").addEventListener("change", () => {
+  updateLearningWords(true);
+  saveAll();
+});
 document.getElementById("listCategory").addEventListener("change", renderList);
 document.getElementById("listPOS").addEventListener("change", renderList);
 document.getElementById("searchInput").addEventListener("input", renderList);
@@ -1197,14 +1377,7 @@ document.addEventListener("click", e => {
   if (cd) deleteCategory(cd.dataset.categoryDelete);
 });
 
-refreshCategorySelects();
-refreshPOSSelect();
-refreshStats();
-updateLearningWords(false, progress.index || 0);
-renderList();
-renderCategories();
-renderFavorites();
-
+autoResumeLastGarden();
 </script>
 
 </body>

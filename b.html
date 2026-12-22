@@ -417,7 +417,6 @@ footer {
 <div class="controls">
 
 <button class="btn secondary" onclick="previousWord()">← 上一個</button>
-<button class="btn" onclick="speakWord()">🔊 發音</button>
 <button class="btn secondary" onclick="toggleFavorite()">⭐ 收藏</button>
 <button class="btn secondary" onclick="nextWord()">下一個 →</button>
 
@@ -798,25 +797,6 @@ function previousWord() {
 }
 
 
-function speakText(word) {
-  if (!("speechSynthesis" in window)) {
-    alert("目前瀏覽器不支援發音功能。");
-    return;
-  }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(word);
-  u.lang = "en-US";
-  u.rate = .85;
-  speechSynthesis.speak(u);
-}
-
-
-function speakWord() {
-  const w = currentWords[currentIndex];
-  if (w) speakText(w.word);
-}
-
-
 function toggleFavorite() {
   const w = currentWords[currentIndex];
   if (!w) return;
@@ -865,7 +845,6 @@ function renderList() {
         <span class="tag review-tag">複習 ${info.count} 次</span>
         <p>${escapeHTML(getCategoryLabel(w.category))}</p>
         ${w.example ? `<p>${escapeHTML(w.example)}</p>` : ""}
-        <button class="btn secondary small" data-speak="${escapeHTML(w.word)}">🔊 發音</button>
         <button class="btn secondary small" data-favorite="${escapeHTML(w.id)}">
           ${favorites.includes(w.id) ? "⭐ 已收藏" : "☆ 收藏"}
         </button>
@@ -1048,7 +1027,6 @@ function renderFavorites() {
         <span class="tag review-tag">複習 ${info.count} 次</span>
         <p>${escapeHTML(getCategoryLabel(w.category))}</p>
         ${w.example ? `<p>${escapeHTML(w.example)}</p>` : ""}
-        <button class="btn secondary small" data-speak="${escapeHTML(w.word)}">🔊 發音</button>
         <button class="btn danger small" data-favorite="${escapeHTML(w.id)}">取消收藏</button>
       </div>
     `;
@@ -1141,13 +1119,11 @@ document.getElementById("wordForm").addEventListener("submit", addWord);
 document.getElementById("categoryForm").addEventListener("submit", addCategory);
 
 document.addEventListener("click", e => {
-  const s = e.target.closest("[data-speak]");
   const f = e.target.closest("[data-favorite]");
   const d = e.target.closest("[data-delete]");
   const r = e.target.closest("[data-rename]");
   const cd = e.target.closest("[data-category-delete]");
 
-  if (s) speakText(s.dataset.speak);
   if (f) toggleFavoriteById(f.dataset.favorite);
   if (d) deleteWord(d.dataset.delete);
   if (r) renameCategory(r.dataset.rename);

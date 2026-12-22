@@ -369,8 +369,8 @@ footer {
   font-size: 13px;
 }
 
-/* 密碼登入遮罩 */
-.lock-overlay {
+/* 進入選擇遮罩 & 密碼彈窗 */
+.modal-overlay {
   position: fixed;
   inset: 0;
   background: #e9f1e5f5;
@@ -382,37 +382,74 @@ footer {
   padding: 20px;
 }
 
-.lock-overlay.hidden {
+.modal-overlay.hidden {
   display: none;
 }
 
-.lock-box {
+.modal-box {
   background: white;
-  max-width: 420px;
+  max-width: 440px;
   width: 100%;
-  padding: 32px 28px;
+  padding: 32px 26px;
   border-radius: 24px;
   box-shadow: 0 12px 35px #355c4520;
   text-align: center;
 }
 
-.lock-box h2 {
+.modal-box h2 {
   margin-top: 0;
 }
 
-.lock-box p {
+.modal-box p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
 
-.lock-box input {
+.choice-btn {
+  width: 100%;
+  padding: 16px;
+  margin: 8px 0;
+  border-radius: 16px;
+  border: 2px solid #dce5d9;
+  background: #fbfaf5;
+  color: var(--dark);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.choice-btn:hover {
+  border-color: var(--green);
+  background: #edf4eb;
+}
+
+.choice-btn.primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.choice-btn.primary:hover {
+  background: var(--dark);
+}
+
+.choice-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.modal-box input {
   text-align: center;
-  margin-top: 12px;
+  margin-top: 10px;
   letter-spacing: 1px;
 }
 
-.lock-error {
+.modal-error {
   color: #9c5145;
   font-size: 13px;
   margin-top: 10px;
@@ -446,17 +483,45 @@ footer {
 
 <body>
 
-<!-- 密碼同步登入畫面 -->
-<div class="lock-overlay" id="lockOverlay">
-  <div class="lock-box">
-    <div class="logo" style="font-size: 30px; margin-bottom: 8px;">🔐 Word Garden</div>
-    <p>請輸入你的專屬花園密碼。<br>在不同裝置輸入<strong>同一組密碼</strong>，即可即時共用與同步同一份單字卡！</p>
-    <form id="loginForm">
-      <input type="password" id="passwordInput" placeholder="輸入自訂密碼（至少 4 碼）" autocomplete="current-password" required>
-      <div class="lock-error" id="lockError"></div>
-      <button type="submit" class="btn" style="width: 100%; margin: 10px 0 0;">🌱 進入花園</button>
+<!-- 進入畫面：選擇建立自己的 / 加入別人的 -->
+<div class="modal-overlay" id="welcomeOverlay">
+  <div class="modal-box">
+    <div class="logo" style="font-size: 30px; margin-bottom: 6px;">🌱 Word Garden</div>
+    <p>歡迎來到你的英文單字花園！<br>請選擇你要如何開始：</p>
+
+    <div id="welcomeChoices">
+      <button type="button" class="choice-btn primary" id="createOwnBtn">
+        🌱 建立自己的花園
+        <span class="choice-sub">直接開始新增單字，之後可隨時設定密碼邀請別人</span>
+      </button>
+
+      <button type="button" class="choice-btn" id="showJoinBtn">
+        🔑 加入別人的花園
+        <span class="choice-sub">輸入對方設定的密碼，同步同一份單字卡</span>
+      </button>
+    </div>
+
+    <form id="joinForm" style="display: none; margin-top: 10px;">
+      <p style="margin-bottom: 6px;">請輸入對方分享給你的花園密碼：</p>
+      <input type="password" id="joinPasswordInput" placeholder="輸入分享密碼" autocomplete="off" required>
+      <div class="modal-error" id="joinError"></div>
+      <button type="submit" class="btn" style="width: 100%; margin: 8px 0 0;">🚀 加入並同步</button>
+      <button type="button" class="btn secondary" id="backToWelcomeBtn" style="width: 100%; margin: 8px 0 0;">← 返回選擇</button>
     </form>
-    <p style="font-size: 12px; margin-top: 14px;">首次輸入新密碼會自動建立一份新的雲端單字卡。<br>建議使用只有你知道的密碼。</p>
+  </div>
+</div>
+
+<!-- 設定邀請密碼彈窗 -->
+<div class="modal-overlay hidden" id="inviteOverlay">
+  <div class="modal-box">
+    <h2>🔗 設定邀請密碼</h2>
+    <p>設定一組密碼後，把密碼告訴別人，對方在首頁選擇「<strong>加入別人的花園</strong>」並輸入密碼，就能同步使用這份單字卡！</p>
+    <form id="setPasswordForm">
+      <input type="text" id="invitePasswordInput" placeholder="設定密碼（至少 4 碼）" autocomplete="off" required>
+      <div class="modal-error" id="inviteError"></div>
+      <button type="submit" class="btn" style="width: 100%; margin: 8px 0 0;">☁️ 儲存密碼並同步上雲</button>
+      <button type="button" class="btn secondary" id="closeInviteBtn" style="width: 100%; margin: 8px 0 0;">取消</button>
+    </form>
   </div>
 </div>
 
@@ -466,8 +531,9 @@ footer {
     你的專屬英文單字花園，從第一個單字開始
   </div>
   <div class="sync-bar">
-    <span class="sync-badge" id="syncStatus">☁️ 尚未連線</span>
-    <button class="btn secondary small" id="switchPasswordBtn" type="button">🔑 切換密碼 / 登出</button>
+    <span class="sync-badge" id="syncStatus">🏠 個人花園（僅存於此裝置）</span>
+    <button class="btn small" id="openInviteBtn" type="button">🔗 設定密碼邀請別人</button>
+    <button class="btn secondary small" id="switchGardenBtn" type="button">🚪 返回首頁切換</button>
   </div>
 </header>
 
@@ -635,7 +701,7 @@ footer {
 <div class="panel">
   <h3>💾 資料與學習紀錄備份</h3>
   <p class="hint">
-    除了雲端自動同步外，你也可以匯出成檔案備份，隨時手動還原。
+    除了雲端共享同步外，你也可以匯出成檔案備份，隨時手動還原。
   </p>
   <div class="backup-actions">
     <button class="btn" type="button" id="exportBtn">⬇️ 匯出備份檔 (.json)</button>
@@ -669,7 +735,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ==================================================
-// 請將你在 Firebase 取得的設定貼到下方：
+// 請將你在 Firebase 取得的設定貼到下方（用來雲端同步）：
 // ==================================================
 const firebaseConfig = {
   apiKey: "填入你的_apiKey",
@@ -694,7 +760,11 @@ try {
   console.error("Firebase 初始化失敗：", err);
 }
 
-const LOCAL_ROOM_KEY = "wordGarden_lastRoomId";
+const LOCAL_STORAGE = {
+  mode: "wordGarden_mode_v7",      // "local" | "cloud"
+  roomId: "wordGarden_roomId_v7",
+  data: "wordGarden_localData_v7"
+};
 
 let categories = [];
 let customWords = [];
@@ -707,7 +777,6 @@ function setSyncStatus(text) {
   document.getElementById("syncStatus").textContent = text;
 }
 
-// 將密碼轉成安全的 SHA-256 雜湊字串作為雲端文件 ID（不會直接存明文密碼）
 async function hashPassword(pw) {
   const data = new TextEncoder().encode("wordGarden::" + pw);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -746,7 +815,37 @@ function refreshAllUI(restoreIndex = null) {
   renderFavorites();
 }
 
+function loadLocalData() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_STORAGE.data));
+    if (raw && typeof raw === "object") {
+      categories = raw.categories || [];
+      customWords = raw.customWords || [];
+      favorites = raw.favorites || [];
+      progress = raw.progress || { category: "all", index: 0, reviews: {} };
+    } else {
+      categories = [];
+      customWords = [];
+      favorites = [];
+      progress = { category: "all", index: 0, reviews: {} };
+    }
+  } catch {
+    categories = [];
+    customWords = [];
+    favorites = [];
+    progress = { category: "all", index: 0, reviews: {} };
+  }
+}
+
 async function saveAll() {
+  // 總是同步備份一份在本地
+  localStorage.setItem(LOCAL_STORAGE.data, JSON.stringify({
+    categories,
+    customWords,
+    favorites,
+    progress
+  }));
+
   if (!db || !currentRoomId) return;
   setSyncStatus("☁️ 同步中...");
   try {
@@ -757,88 +856,70 @@ async function saveAll() {
       progress,
       updatedAt: new Date().toISOString()
     });
-    setSyncStatus("☁️ 已同步至雲端");
+    setSyncStatus("☁️ 已與共享花園同步");
   } catch (err) {
     console.error("雲端儲存失敗：", err);
-    setSyncStatus("⚠️ 同步失敗");
+    setSyncStatus("⚠️ 雲端同步失敗");
   }
 }
 
-async function enterGardenWithPassword(pw) {
-  const errorEl = document.getElementById("lockError");
-  errorEl.textContent = "";
-
-  if (!db) {
-    errorEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位。";
-    return;
-  }
-
-  if (pw.length < 4) {
-    errorEl.textContent = "密碼請至少輸入 4 個字元。";
-    return;
-  }
-
-  setSyncStatus("☁️ 連線中...");
-  const roomId = await hashPassword(pw);
-  currentRoomId = roomId;
-  localStorage.setItem(LOCAL_ROOM_KEY, roomId);
-
+function subscribeRoom(roomId) {
   if (unsubscribeSnapshot) {
     unsubscribeSnapshot();
     unsubscribeSnapshot = null;
   }
+  const ref = doc(db, "wordGardens", roomId);
+  unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+    if (!docSnap.exists()) return;
+    const data = docSnap.data();
+    categories = data.categories || [];
+    customWords = data.customWords || [];
+    favorites = data.favorites || [];
+    progress = data.progress || { category: "all", index: 0, reviews: {} };
+    refreshAllUI(progress.index || 0);
+    setSyncStatus("☁️ 已即時同步");
+  });
+}
 
+// 1. 建立自己的花園（免密碼直接開始）
+function startOwnGarden() {
+  if (unsubscribeSnapshot) {
+    unsubscribeSnapshot();
+    unsubscribeSnapshot = null;
+  }
+  currentRoomId = null;
+  localStorage.setItem(LOCAL_STORAGE.mode, "local");
+  localStorage.removeItem(LOCAL_STORAGE.roomId);
+
+  loadLocalData();
+  document.getElementById("welcomeOverlay").classList.add("hidden");
+  document.getElementById("openInviteBtn").textContent = "🔗 設定密碼邀請別人";
+  setSyncStatus("🏠 個人花園（僅存於此裝置）");
+  refreshAllUI(progress.index || 0);
+}
+
+// 2. 加入別人的花園（需輸入密碼）
+async function joinGardenByPassword(pw) {
+  const errEl = document.getElementById("joinError");
+  errEl.textContent = "";
+
+  if (!db) {
+    errEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位。";
+    return;
+  }
+  if (!pw || pw.length < 4) {
+    errEl.textContent = "密碼請至少輸入 4 個字元。";
+    return;
+  }
+
+  const roomId = await hashPassword(pw);
   try {
     const ref = doc(db, "wordGardens", roomId);
     const snap = await getDoc(ref);
-
-    if (snap.exists()) {
-      const data = snap.data();
-      categories = data.categories || [];
-      customWords = data.customWords || [];
-      favorites = data.favorites || [];
-      progress = data.progress || { category: "all", index: 0, reviews: {} };
-    } else {
-      categories = [];
-      customWords = [];
-      favorites = [];
-      progress = { category: "all", index: 0, reviews: {} };
-      await saveAll();
+    if (!snap.exists()) {
+      errEl.textContent = "找不到這個密碼對應的花園，請確認密碼是否正確。";
+      return;
     }
-
-    document.getElementById("lockOverlay").classList.add("hidden");
-    setSyncStatus("☁️ 已同步至雲端");
-    refreshAllUI(progress.index || 0);
-
-    // 監聽其他裝置的即時變更
-    unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
-      if (!docSnap.exists()) return;
-      const data = docSnap.data();
-      categories = data.categories || [];
-      customWords = data.customWords || [];
-      favorites = data.favorites || [];
-      progress = data.progress || { category: "all", index: 0, reviews: {} };
-      refreshAllUI(progress.index || 0);
-      setSyncStatus("☁️ 已即時同步");
-    });
-  } catch (err) {
-    console.error("讀取雲端失敗：", err);
-    errorEl.textContent = "連線失敗，請檢查 Firebase 設定與 Firestore 規則是否已開啟。";
-    setSyncStatus("⚠️ 連線失敗");
-  }
-}
-
-async function autoResumeLastGarden() {
-  if (!db) return;
-  const savedRoomId = localStorage.getItem(LOCAL_ROOM_KEY);
-  if (!savedRoomId) return;
-
-  currentRoomId = savedRoomId;
-  const ref = doc(db, "wordGardens", savedRoomId);
-
-  try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return;
 
     const data = snap.data();
     categories = data.categories || [];
@@ -846,22 +927,80 @@ async function autoResumeLastGarden() {
     favorites = data.favorites || [];
     progress = data.progress || { category: "all", index: 0, reviews: {} };
 
-    document.getElementById("lockOverlay").classList.add("hidden");
-    setSyncStatus("☁️ 已同步至雲端");
-    refreshAllUI(progress.index || 0);
+    currentRoomId = roomId;
+    localStorage.setItem(LOCAL_STORAGE.mode, "cloud");
+    localStorage.setItem(LOCAL_STORAGE.roomId, roomId);
 
-    unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
-      if (!docSnap.exists()) return;
-      const d = docSnap.data();
-      categories = d.categories || [];
-      customWords = d.customWords || [];
-      favorites = d.favorites || [];
-      progress = d.progress || { category: "all", index: 0, reviews: {} };
-      refreshAllUI(progress.index || 0);
-      setSyncStatus("☁️ 已即時同步");
-    });
+    document.getElementById("welcomeOverlay").classList.add("hidden");
+    document.getElementById("openInviteBtn").textContent = "🔑 變更邀請密碼";
+    setSyncStatus("☁️ 已即時同步");
+    refreshAllUI(progress.index || 0);
+    subscribeRoom(roomId);
   } catch (err) {
-    console.warn("自動連線失敗，請重新輸入密碼：", err);
+    console.error("加入失敗：", err);
+    errEl.textContent = "連線失敗，請檢查 Firebase 設定與 Firestore 規則。";
+  }
+}
+
+// 3. 建立完成後：設定邀請密碼，將目前單字卡同步上雲端
+async function setInvitePassword(pw) {
+  const errEl = document.getElementById("inviteError");
+  errEl.textContent = "";
+
+  if (!db) {
+    errEl.textContent = "尚未填寫 Firebase 設定，請先完成 firebaseConfig 欄位才能分享給別人。";
+    return;
+  }
+  if (!pw || pw.length < 4) {
+    errEl.textContent = "密碼請至少輸入 4 個字元。";
+    return;
+  }
+
+  const roomId = await hashPassword(pw);
+  currentRoomId = roomId;
+  localStorage.setItem(LOCAL_STORAGE.mode, "cloud");
+  localStorage.setItem(LOCAL_STORAGE.roomId, roomId);
+
+  try {
+    await saveAll();
+    subscribeRoom(roomId);
+    document.getElementById("inviteOverlay").classList.add("hidden");
+    document.getElementById("openInviteBtn").textContent = "🔑 變更邀請密碼";
+    document.getElementById("invitePasswordInput").value = "";
+    alert(`設定成功！🌱\n\n你的分享密碼是：${pw}\n\n把這個網頁跟密碼傳給朋友，對方選「加入別人的花園」並輸入密碼就能一起使用！`);
+  } catch (err) {
+    console.error("設定密碼失敗：", err);
+    errEl.textContent = "上傳雲端失敗，請檢查 Firebase 設定。";
+  }
+}
+
+// 啟動時自動回復上次模式
+async function initApp() {
+  const mode = localStorage.getItem(LOCAL_STORAGE.mode);
+  const savedRoom = localStorage.getItem(LOCAL_STORAGE.roomId);
+
+  if (mode === "cloud" && savedRoom && db) {
+    try {
+      const snap = await getDoc(doc(db, "wordGardens", savedRoom));
+      if (snap.exists()) {
+        const data = snap.data();
+        categories = data.categories || [];
+        customWords = data.customWords || [];
+        favorites = data.favorites || [];
+        progress = data.progress || { category: "all", index: 0, reviews: {} };
+        currentRoomId = savedRoom;
+        document.getElementById("welcomeOverlay").classList.add("hidden");
+        document.getElementById("openInviteBtn").textContent = "🔑 變更邀請密碼";
+        setSyncStatus("☁️ 已即時同步");
+        refreshAllUI(progress.index || 0);
+        subscribeRoom(savedRoom);
+        return;
+      }
+    } catch (err) {
+      console.warn("自動回復雲端失敗：", err);
+    }
+  } else if (mode === "local") {
+    startOwnGarden();
   }
 }
 
@@ -1239,7 +1378,7 @@ function renderFavorites() {
 
 function exportBackup() {
   const data = {
-    version: 6,
+    version: 7,
     exportedAt: new Date().toISOString(),
     categories,
     customWords,
@@ -1266,7 +1405,7 @@ function importBackup(event) {
       if (!Array.isArray(data.customWords) || !Array.isArray(data.categories)) {
         throw new Error("格式不正確");
       }
-      if (!confirm(`確定要匯入這份備份嗎？（共 ${data.customWords.length} 個單字）\n這將會覆蓋目前的雲端資料。`)) {
+      if (!confirm(`確定要匯入這份備份嗎？（共 ${data.customWords.length} 個單字）\n這將會覆蓋目前的資料。`)) {
         return;
       }
       categories = data.categories;
@@ -1279,7 +1418,7 @@ function importBackup(event) {
 
       saveAll();
       refreshAllUI(progress.index || 0);
-      alert("備份還原並同步成功！🌱");
+      alert("備份還原成功！🌱");
     } catch {
       alert("匯入失敗，請確認選擇的是正確的 Word Garden 備份檔 (.json)。");
     } finally {
@@ -1301,26 +1440,55 @@ function openPage(id) {
   if (id === "favorites") renderFavorites();
 }
 
-// 綁定所有事件
-document.getElementById("loginForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const pw = document.getElementById("passwordInput").value.trim();
-  enterGardenWithPassword(pw);
+// 歡迎畫面與密碼彈窗事件
+document.getElementById("createOwnBtn").addEventListener("click", startOwnGarden);
+
+document.getElementById("showJoinBtn").addEventListener("click", () => {
+  document.getElementById("welcomeChoices").style.display = "none";
+  document.getElementById("joinForm").style.display = "block";
+  document.getElementById("joinError").textContent = "";
+  document.getElementById("joinPasswordInput").focus();
 });
 
-document.getElementById("switchPasswordBtn").addEventListener("click", () => {
+document.getElementById("backToWelcomeBtn").addEventListener("click", () => {
+  document.getElementById("joinForm").style.display = "none";
+  document.getElementById("welcomeChoices").style.display = "block";
+});
+
+document.getElementById("joinForm").addEventListener("submit", e => {
+  e.preventDefault();
+  joinGardenByPassword(document.getElementById("joinPasswordInput").value.trim());
+});
+
+document.getElementById("openInviteBtn").addEventListener("click", () => {
+  document.getElementById("inviteError").textContent = "";
+  document.getElementById("inviteOverlay").classList.remove("hidden");
+  document.getElementById("invitePasswordInput").focus();
+});
+
+document.getElementById("closeInviteBtn").addEventListener("click", () => {
+  document.getElementById("inviteOverlay").classList.add("hidden");
+});
+
+document.getElementById("setPasswordForm").addEventListener("submit", e => {
+  e.preventDefault();
+  setInvitePassword(document.getElementById("invitePasswordInput").value.trim());
+});
+
+document.getElementById("switchGardenBtn").addEventListener("click", () => {
   if (unsubscribeSnapshot) {
     unsubscribeSnapshot();
     unsubscribeSnapshot = null;
   }
-  localStorage.removeItem(LOCAL_ROOM_KEY);
-  currentRoomId = null;
-  document.getElementById("passwordInput").value = "";
-  document.getElementById("lockError").textContent = "";
-  setSyncStatus("☁️ 尚未連線");
-  document.getElementById("lockOverlay").classList.remove("hidden");
+  localStorage.removeItem(LOCAL_STORAGE.mode);
+  document.getElementById("joinForm").style.display = "none";
+  document.getElementById("welcomeChoices").style.display = "block";
+  document.getElementById("joinPasswordInput").value = "";
+  document.getElementById("joinError").textContent = "";
+  document.getElementById("welcomeOverlay").classList.remove("hidden");
 });
 
+// 導覽與操作事件
 document.querySelectorAll("nav button").forEach(b => {
   b.addEventListener("click", () => openPage(b.dataset.page));
 });
@@ -1377,7 +1545,7 @@ document.addEventListener("click", e => {
   if (cd) deleteCategory(cd.dataset.categoryDelete);
 });
 
-autoResumeLastGarden();
+initApp();
 </script>
 
 </body>
